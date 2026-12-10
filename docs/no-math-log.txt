@@ -1,0 +1,7 @@
+[no-math] miniprogram/utils/view.ts 中 _cents 参与 + - * / => 0 处 (OK)
+[no-math] miniprogram/pages/referral/rewards.ts 中 _cents 参与 + - * / => 0 处 (OK)
+[no-math] miniprogram/pages/referral/statement.ts 中 _cents 参与 + - * / => 0 处 (OK)
+[no-math] toStatementView 金额字段均为 format*(st.<field>) => [true,true,true,true]
+no_amount_math=true scanned=13 files=3
+OK: 金额算术守卫写入 delivery-evidence/no-amount-math.json，共 4 条
+NO_MATH_EXIT=0 

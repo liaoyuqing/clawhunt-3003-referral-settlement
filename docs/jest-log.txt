@@ -5,8 +5,8 @@ PASS tests/money.test.ts
 PASS tests/format.test.ts
 
 Test Suites: 5 passed, 5 total
-Tests:       85 passed, 85 total
+Tests:       86 passed, 86 total
 Snapshots:   0 total
-Time:        0.703 s, estimated 1 s
+Time:        0.834 s, estimated 1 s
 Ran all test suites.
 JEST_EXIT=0 

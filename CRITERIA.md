@@ -10,7 +10,7 @@
 | # | 验收条款 | 实现文件:行号 | 证据命令 | 实测结果 |
 |---|---------|--------------|---------|---------|
 | 1 | 顶部三金额：接口整数分，前端格式化为元两位小数 | miniprogram/utils/money.ts:29 formatYuan；miniprogram/utils/view.ts:26 toSummaryView；miniprogram/pages/referral/rewards.ts:37 | `node tools/simulate-rewards.js`；`npx jest tests/rewards.test.ts` | OK：settled=¥1,280.00 / pending=¥2,280.00 / deferred=¥630.00，原值 128000/228000/63000 |
-| 2 | 前端不做任何金额计算 | miniprogram/utils/money.ts:29（字符串拆位）；页面无算术（源码扫描） | `npx jest tests/money.test.ts`（源码层证据） | PASS：扫描页面与工具源码，金额算术命中 0 处 |
+| 2 | 前端不做任何金额计算 | miniprogram/utils/money.ts:29（字符串拆位）；view.ts:92-111 只格式化 | `node tools/check-no-amount-math.js`；`npx jest tests/statement.test.ts` | no_amount_math=true scanned=13 files=3（`_cents` 参与 + - * / 命中 0 处）；故意不自洽数据（payable_cents:1）页面如实显示 ¥0.01，不按明细求和 |
 | 3 | 明细五字段（客户企业名/转化时间/规则版本/金额或积分/状态） | miniprogram/utils/view.ts:43 toRewardRow；miniprogram/pages/referral/rewards.wxml:24-37 | `node tools/simulate-rewards.js` | OK：rows[0]=Bramble Foods 供应链（虚构）/ 2026-11-18 14:20 / R-2026.09 / ¥1,280.00 / 已结算；积分行 '480 积分' |
 | 4 | 点击展开 calc_trace，三步通俗说明（首笔实收×比例 → 阶梯系数 → 封顶） | miniprogram/pages/referral/rewards.ts:44 onToggleTrace；rewards.wxml:38-46；miniprogram/utils/format.ts:34 formatStepFactor | `node tools/simulate-rewards.js`；`npx jest tests/rewards.test.ts` | OK：expandedId '' → 'rr-0003' → 再点回 ''；三步 formula=首笔实收 × 比例/阶梯系数/封顶规则，valueText=¥45,500.00 / ×1.2 / ¥3,000.00 |
 | 5 | 结算单：期间/明细行/上期结转/代扣税额/实付金额/银行账号后 4 位 | miniprogram/utils/view.ts:92 toStatementView；view.ts:61 toLineView；statement.wxml:20-37 | `node tools/simulate-pages.js` | OK：periodText='2026.11.01 — 2026.11.30'，carry ¥0.00，tax -¥64.00，payable ¥1,676.00，尾号 4271 |
@@ -29,8 +29,9 @@
 ```
 npm install
 npx tsc --noEmit                              # 0 错误
-node jest-run.mjs                             # 5 suites / 85 tests 全绿（PASS=85 FAIL=0）
+node jest-run.mjs                             # 5 suites / 86 tests 全绿（PASS=86 FAIL=0）
 node tools/check-templates.js                 # 13 条模板静态断言
+node tools/check-no-amount-math.js            # 金额算术守卫：no_amount_math=true scanned=13 files=3
 node tools/simulate-pages.js                  # 32 条结算单页面实测
 node tools/simulate-rewards.js                # 12 条奖励页实测
 npx tsc --outDir dist-evidence --rootDir . --module commonjs --target es2020 --skipLibCheck --types node miniprogram/utils/money.ts miniprogram/utils/format.ts miniprogram/utils/dispute.ts miniprogram/utils/invoice.ts miniprogram/utils/view.ts miniprogram/utils/pad.ts miniprogram/mock/referral-mock.ts

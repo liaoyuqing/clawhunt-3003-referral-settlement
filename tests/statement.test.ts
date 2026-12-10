@@ -45,6 +45,24 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     expect(view.pending).toBe(true);
   });
 
+  test('故意不自洽的接口数据（实付与明细合计完全不符）→ 前端如实展示，不自行求和纠错', async () => {
+    const raw = await contract.fetchStatement('D');
+    // 明细合计是 228000 - 54000 - 88000 = 86000 分，这里把实付改成 1 分、税额改成 -7200 分
+    const inconsistent = { ...raw, payable_cents: 1, tax_cents: -7200, carry_prev_cents: 0 };
+    const view = toStatementView(inconsistent);
+    expect(view.payableText).toBe('¥0.01');
+    expect(view.taxTextNegative).toBe('-¥72.00');
+    expect(view.carryText).toBe('¥0.00');
+    // 若前端按明细求和，实付会是 860 元、税额会自己算成 7200 分以内的数；这里断言它没有
+    const centsFromLines = view.linesView.reduce(
+      (acc, line) => acc + (line.isNegative ? -1 : 1) * Number(line.amountText.replace(/[^\d]/g, '')),
+      0
+    );
+    expect(centsFromLines).toBe(86000);
+    expect(centsFromLines).not.toBe(inconsistent.payable_cents);
+    expect(view.payableText).toBe(require('../miniprogram/utils/money').formatYuan(1));
+  });
+
   test('四种情况的状态全覆盖', async () => {
     const expected: Record<string, string> = { A: '待确认', B: '已确认', C: '已付款', D: '待确认' };
     const keys = ['A', 'B', 'C', 'D'];

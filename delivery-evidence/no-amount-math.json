@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "scanned": 13,
+  "files": 3,
+  "hits": [],
+  "cases": [
+    {
+      "case": "miniprogram/utils/view.ts 中 _cents 参与 + - * / ",
+      "command": "regex",
+      "actual": 0
+    },
+    {
+      "case": "miniprogram/pages/referral/rewards.ts 中 _cents 参与 + - * / ",
+      "command": "regex",
+      "actual": 0
+    },
+    {
+      "case": "miniprogram/pages/referral/statement.ts 中 _cents 参与 + - * / ",
+      "command": "regex",
+      "actual": 0
+    },
+    {
+      "case": "toStatementView 金额字段均为 format*(st.<field>)",
+      "command": "regex",
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

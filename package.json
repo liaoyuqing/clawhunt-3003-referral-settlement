@@ -7,8 +7,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build:npm": "node tools/run-miniprogram-npm.cjs",
     "test:jest": "jest --runInBand",
+    "check:no-math": "node tools/check-no-amount-math.js",
     "test:evidence": "node tools/capture-evidence.js",
-    "verify": "npm run typecheck && npm run build:npm && npm run test:jest && npm run test:evidence"
+    "verify": "npm run typecheck && npm run build:npm && npm run test:jest && npm run check:no-math && npm run test:evidence"
   },
   "devDependencies": {
     "typescript": "^5.4.5",
