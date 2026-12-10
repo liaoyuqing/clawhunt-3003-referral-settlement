@@ -16,8 +16,8 @@
 ```bash
 npm install                 # 依赖走共享池 junction，见 .dsh/skills/clawhunt-bidding/scripts/deps-pool.mjs
 npm run typecheck           # tsc --noEmit
-npm run test:jest           # jest --runInBand（58 个用例）
-npm run test:evidence       # 跑纯函数并把实测结果写入 delivery-evidence/run-summary.json
+npm run test:jest           # jest --runInBand（63 个用例）
+npm run test:evidence       # 跑纯函数并把实测结果写入 delivery-evidence/run-summary.json（31 条）
 ```
 
 `npm run test:evidence` 依赖 `dist-evidence/`：
@@ -53,9 +53,9 @@ npx tsc -p tsconfig.build.json
 | --- | --- | --- | --- |
 | `A-rewards-pending.jpg` | A 待确认 | `pages/referral/rewards?scenario=A` | 三金额 ¥1,280.00 / ¥2,280.00 / ¥630.00 + 接口原值 128000 / 228000 / 63000 分、5 条明细、末条 `-¥540.00` 与冲回原因 |
 | `A-rewards-trace.jpg` | A 待确认 | 同上，点开第 3 条 Dune Labs | calc_trace 三步：首笔实收 × 比例 = ¥45,500.00 → 阶梯系数 ×1.2 → 封顶 ¥3,000.00 |
-| `B-statement.jpg` | B 已确认 | `pages/referral/statement?scenario=B` | 状态「已确认」、确认时间、明细、结转 ¥0.00、实付 ¥1,676.00、尾号 4271，无确认/异议按钮 |
+| `B-statement.jpg` | B 已确认 | `pages/referral/statement?scenario=B` | 状态「已确认」、确认时间、明细、结转 ¥0.00、代扣税额 -¥64.00、实付 ¥1,676.00、尾号 4271，无确认/异议按钮 |
 | `C-statement.jpg` | C 已付款 | `pages/referral/statement?scenario=C` | 状态「已付款」、确认时间与打款时间 |
-| `D-statement.jpg` | D 含负数冲回行 | `pages/referral/statement?scenario=D` | 待确认 + 7 天提示、两条冲回行 `-¥540.00` / `-¥880.00` 与原因、实付 ¥786.00 |
+| `D-statement.jpg` | D 含负数冲回行 | `pages/referral/statement?scenario=D` | 待确认 + 7 天提示、两条冲回行 `-¥540.00` / `-¥880.00` 与原因、代扣税额 -¥72.00、实付 ¥788.00 |
 | `D-statement-actions.jpg` | D 同页滑到底 | 同上 + 页面滚动 | 「提出异议」「确认无误」两个按钮 |
 
 ## 目录

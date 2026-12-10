@@ -1,5 +1,6 @@
 // 系数 / 比例 / 日期的展示格式化：只按十进制位切开，不做除法与浮点四舍五入。
 import { formatMilli, formatStepFactor, formatRate, formatDateTime, formatDate, stripTailZeros } from '../miniprogram/utils/format';
+import { formatNegatedYuan } from '../miniprogram/utils/money';
 
 describe('formatMilli：千分位整数 → 倍数文字', () => {
   const cases: [number, string][] = [
@@ -45,5 +46,15 @@ describe('时间与日期展示', () => {
     expect(stripTailZeros('00')).toBe('');
     expect(stripTailZeros('50')).toBe('5');
     expect(stripTailZeros('25')).toBe('25');
+  });
+});
+describe('formatNegatedYuan：扣减类金额展示为 -¥ 形式', () => {
+  test('正数税额显示成 -¥64.00，负数输入不重复加号', () => {
+    expect(formatNegatedYuan(6400)).toBe('-¥64.00');
+    expect(formatNegatedYuan(7200)).toBe('-¥72.00');
+    expect(formatNegatedYuan(-500)).toBe('-¥5.00');
+  });
+  test('非整数分直接报错', () => {
+    expect(() => formatNegatedYuan(1.5)).toThrow('金额必须以整数分传入');
   });
 });

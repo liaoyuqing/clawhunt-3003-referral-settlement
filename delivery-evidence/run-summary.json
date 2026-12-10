@@ -97,6 +97,21 @@
       "actual": "¥64.00"
     },
     {
+      "case": "formatNegatedYuan(6400)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatNegatedYuan(6400)",
+      "actual": "-¥64.00"
+    },
+    {
+      "case": "formatNegatedYuan(7200)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatNegatedYuan(7200)",
+      "actual": "-¥72.00"
+    },
+    {
+      "case": "formatYuan(78800)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(78800)",
+      "actual": "¥788.00"
+    },
+    {
       "case": "formatYuan(167600)",
       "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(167600)",
       "actual": "¥1,676.00"

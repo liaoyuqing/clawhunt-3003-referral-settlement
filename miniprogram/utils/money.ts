@@ -56,3 +56,11 @@ export function splitCents(cents: number): MoneyFormatResult & { major: string; 
     minor: text.slice(dot + 1),
   };
 }
+/** 扣减类金额展示：接口给正数税额，页面上以「-¥64.00」形式呈现。
+ * 实现是把分文本前面补一个「-」再交给 formatYuan 拆位，依旧不对数值做任何运算；
+ * 接口本来就是负数时直接沿用原符号，避免出现「--」。 */
+export function formatNegatedYuan(cents: number): string {
+  assertIntegerCents(cents);
+  const plain = String(cents);
+  return formatYuan(Number(plain.charAt(0) === '-' ? plain : '-' + plain));
+}

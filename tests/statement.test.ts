@@ -125,3 +125,22 @@ describe('statement 页面：发票选择后写入错误提示', () => {
     (contract as any).confirmStatement = saved;
   });
 });
+describe('代扣税额展示与 D 情况金额自洽', () => {
+  test('税额以 -¥ 形式渲染：B 是 -¥64.00，D 是 -¥72.00', async () => {
+    expect((await viewOf('B')).view.taxTextNegative).toBe('-¥' + '64.00');
+    expect((await viewOf('C')).view.taxTextNegative).toBe('-¥' + '64.00');
+    expect((await viewOf('D')).view.taxTextNegative).toBe('-¥' + '72.00');
+  });
+  test('D 的明细之和减税额等于实付 788.00', async () => {
+    const { raw, view } = await viewOf('D');
+    const sum = raw.lines.reduce((acc, l) => acc + l.amount_cents, 0);
+    expect(sum).toBe(86000);
+    expect(sum - raw.tax_cents).toBe(raw.payable_cents);
+    expect(view.payableText).toBe('¥' + '788.00');
+  });
+  test('WXML 里的税额直接绑定格式化结果，不再调用 slice', () => {
+    const wxml = require('fs').readFileSync(require('path').join(__dirname, '../miniprogram/pages/referral/statement.wxml'), 'utf8');
+    expect(wxml).toContain('{{st.taxTextNegative}}');
+    expect(wxml).not.toContain('taxText.slice');
+  });
+});
