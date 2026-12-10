@@ -25,7 +25,9 @@
       <view class="item" bindtap="onToggleTrace" data-id="{{item.id}}">
         <view class="item__head">
           <text class="item__customer">{{item.customer_name}}</text>
-          <text class="item__status item__status--{{item.status}}">{{item.status_text}}</text>
+          <view class="item__focus">
+            <text class="item__status item__status--{{item.status}}">{{item.status_text}}</text>
+          </view>
         </view>
         <view class="item__meta">转化时间 {{item.convertedText}}</view>
         <view class="item__meta">规则版本 {{item.rule_version}}</view>

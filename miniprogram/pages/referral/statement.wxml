@@ -10,8 +10,8 @@
       </view>
       <view class="muted">单号 {{st.id}}</view>
       <view wx:if="{{st.pending}}" class="notice">请在 {{st.deadlineText}} 前确认；7 天内未处理将视为确认。</view>
-      <view wx:if="{{st.confirmedText}}" class="muted">确认时间：{{st.confirmedText}}</view>
-      <view wx:if="{{st.paidText}}" class="muted">打款时间：{{st.paidText}}</view>
+      <view wx:if="{{st.statusText === '已确认'}}" class="muted">确认时间：{{st.confirmedText}}</view>
+      <view wx:if="{{st.statusText === '已付款'}}" class="muted">打款时间：{{st.paidText}}</view>
     </view>
 
     <!-- 明细行（负数冲回行以 -¥ 显示并带原因）-->
@@ -49,7 +49,7 @@
     </view>
 
     <!-- pending_confirmation 下：确认无误 / 提出异议 -->
-    <view wx:if="{{st.pending}}" class="actions">
+    <view wx:if="{{st.pending}}" class="actions" id="statement-actions">
       <t-button theme="light" size="large" block bindtap="openDispute">提出异议</t-button>
       <t-button theme="primary" size="large" block disabled="{{submitting}}" bindtap="onConfirm">确认无误</t-button>
     </view>

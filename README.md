@@ -17,9 +17,7 @@
 npm install                 # 依赖走共享池 junction，见 .dsh/skills/clawhunt-bidding/scripts/deps-pool.mjs
 npm run typecheck           # tsc --noEmit
 npm run test:jest           # jest --runInBand（58 个用例）
-npm run build:npm           # 复制 tdesign-miniprogram 到 miniprogram/miniprogram_npm
 npm run test:evidence       # 跑纯函数并把实测结果写入 delivery-evidence/run-summary.json
-npm run verify              # 以上全部串起来
 ```
 
 `npm run test:evidence` 依赖 `dist-evidence/`：
@@ -31,33 +29,53 @@ npx tsc --outDir dist-evidence --rootDir . --module commonjs --target es2020 --s
 node tools/capture-evidence.js
 ```
 
-## 在微信开发者工具里打开
+## 在微信开发者工具里运行（编译 + 截图）
 
-1. 用开发者工具导入本目录（`project.config.json` 已配好 `miniprogramRoot: miniprogram/`，appid 为测试号 `touristappid`）。
-2. 编译后首页是 `pages/referral/rewards`。
-3. 四种情况用编译模式切换：`project.config.json` 的 `condition.miniprogram.list` 里有 A 待确认 / B 已确认 / C 已付款 / D 含负数冲回行，
-   对应 `pages/referral/statement?scenario=A|B|C|D`；奖励页同样支持 `?scenario=`。
+仓库里只放 `.ts` 源码，`.js` 由开发者工具或下面的 tsc 命令生成（已在 `.gitignore` 里排除 `miniprogram/**/*.js`）。
+
+```bash
+# 1) 构建 TDesign 的 miniprogram_npm（离线复制 node_modules/tdesign-miniprogram → miniprogram/miniprogram_npm）
+node tools/run-miniprogram-npm.cjs
+
+# 2) 把 TS 编译到同目录（tsconfig.build.json：noEmit=false、outDir=miniprogram）
+npx tsc -p tsconfig.build.json
+
+# 3) 开发者工具导入本目录，appid 用测试号 touristappid，miniprogramRoot=miniprogram/
+#    然后选「编译模式」A/B/C/D（project.config.json 的 condition 已配好），
+#    或直接打开 pages/referral/rewards?scenario=A、pages/referral/statement?scenario=B|C|D
+```
+
+## 截图（`docs/screenshots/`）
+
+全部来自微信开发者工具模拟器（默认机型，画面 435×939 JPEG），`npx tsc -p tsconfig.build.json` 后逐个编译模式抓取：
+
+| 文件 | 场景 | 页面 / 参数 | 能看到什么 |
+| --- | --- | --- | --- |
+| `A-rewards-pending.jpg` | A 待确认 | `pages/referral/rewards?scenario=A` | 三金额 ¥1,280.00 / ¥2,280.00 / ¥630.00 + 接口原值 128000 / 228000 / 63000 分、5 条明细、末条 `-¥540.00` 与冲回原因 |
+| `A-rewards-trace.jpg` | A 待确认 | 同上，点开第 3 条 Dune Labs | calc_trace 三步：首笔实收 × 比例 = ¥45,500.00 → 阶梯系数 ×1.2 → 封顶 ¥3,000.00 |
+| `B-statement.jpg` | B 已确认 | `pages/referral/statement?scenario=B` | 状态「已确认」、确认时间、明细、结转 ¥0.00、实付 ¥1,676.00、尾号 4271，无确认/异议按钮 |
+| `C-statement.jpg` | C 已付款 | `pages/referral/statement?scenario=C` | 状态「已付款」、确认时间与打款时间 |
+| `D-statement.jpg` | D 含负数冲回行 | `pages/referral/statement?scenario=D` | 待确认 + 7 天提示、两条冲回行 `-¥540.00` / `-¥880.00` 与原因、实付 ¥786.00 |
+| `D-statement-actions.jpg` | D 同页滑到底 | 同上 + 页面滚动 | 「提出异议」「确认无误」两个按钮 |
 
 ## 目录
 
 ```
 miniprogram/
-  pages/referral/rewards.*      奖励页（三金额 / 明细 / calc_trace 展开）
-  pages/referral/statement.*    结算单页（确认 / 异议 / 发票上传）
-  components/step-trace/        calc_trace 三步骤组件
-  components/amount/            金额展示组件（负数加 class）
-  utils/money.ts                整数分 → 元（纯字符串拆位）
-  utils/format.ts               milli / bp / 日期 展示格式化
-  utils/view.ts                 接口数据 → 视图模型
-  utils/dispute.ts              异议说明校验
-  utils/invoice.ts              发票类型与大小校验
-  utils/contract.ts             接口封装（mock 与真实接口二选一）
-  mock/referral-mock.ts         四种情况的虚构数据
-tests/                          jest 用例（页面级 + 纯函数级）
-tools/                          证据采集与 miniprogram_npm 构建脚本
+  app.json / app.js / app.wxss / sitemap.json   小程序入口
+  styles/shared.wxss                            共享布局（.page / .card / .row / .muted / .divider）
+  pages/referral/rewards.*                      奖励页（三金额 / 明细 / calc_trace 展开）
+  pages/referral/statement.*                    结算单页（确认 / 异议 / 发票上传）
+  components/step-trace/                        calc_trace 三步骤组件
+  components/amount/                            金额展示组件（负数加 class）
+  utils/money.ts                                整数分 → 元（纯字符串拆位）
+  utils/format.ts                               milli / bp / 日期 展示格式化
+  utils/view.ts                                 接口数据 → 视图模型
+  utils/dispute.ts                              异议说明校验
+  utils/invoice.ts                              发票类型与大小校验
+  utils/contract.ts                             接口封装（mock 与真实接口二选一）
+  mock/referral-mock.ts                         四种情况的虚构数据
+tests/                                          jest 用例（页面级 + 纯函数级）
+tools/                                          证据采集与 miniprogram_npm 构建脚本
+docs/screenshots/                               模拟器截图
 ```
-
-## 证据说明
-
-本机微信开发者工具的自动化接口在无人值守时需要用户在工具内点授权，本次交付未能取得真机 / 模拟器截图，
-截图类证据缺省。已提供的证据是：jest 用例真实输出（`docs/test-output.txt`）与纯函数实测 JSON（`delivery-evidence/run-summary.json`）。

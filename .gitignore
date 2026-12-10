@@ -1,0 +1,8 @@
+node_modules/
+miniprogram/miniprogram_npm/
+miniprogram/**/*.js
+dist-evidence/
+coverage/
+*.log
+project.private.config.json
+_probe*.ts

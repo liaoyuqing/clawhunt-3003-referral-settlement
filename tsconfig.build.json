@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "miniprogram",
+    "outDir": "miniprogram",
+    "module": "CommonJS",
+    "target": "ES2020",
+    "skipLibCheck": true,
+    "types": [
+      "miniprogram-api-typings"
+    ]
+  },
+  "include": [
+    "miniprogram/**/*.ts"
+  ],
+  "exclude": [
+    "miniprogram/miniprogram_npm/**"
+  ]
+}
