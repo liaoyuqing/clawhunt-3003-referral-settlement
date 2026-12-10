@@ -216,7 +216,7 @@ function statement(id: string, status: Statement['status'], lines: StatementLine
     status: status,
     lines: lines,
     carry_prev_cents: 0,
-    tax_cents: 6400,
+    tax_cents: -6400,
     payable_cents: 167600,
     bank_account_tail4: '4271',
     invoice_required: true,
@@ -241,5 +241,5 @@ export const STATEMENTS_MOCK: Record<SlotKey, Statement> = {
   // D 待确认 + 负数冲回行（含两条冲回，便于看跨行扣减）
   reversed: statement('st-3003-reversed', 'pending_confirmation', BASE_LINES.concat([
     line('sl-0003', 'rr-0006', 'Glacier Retail 零售（虚构）', '2026-11-29T20:15:00+08:00', 'R-2026.11', -88000, 'reversed', '已冲回', '重复推荐被驳回'),
-  ]), { tax_cents: 7200, payable_cents: 78800 }),
+  ]), { tax_cents: -7200, payable_cents: 78800 }),
 };

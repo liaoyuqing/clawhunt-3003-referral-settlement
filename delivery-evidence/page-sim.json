@@ -1,0 +1,245 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "statement onLoad(A) tax_cents",
+      "expected": -6400,
+      "actual": -6400,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(A) taxText",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(A) payableText",
+      "expected": "¥1,676.00",
+      "actual": "¥1,676.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(A) statusText",
+      "expected": "待确认",
+      "actual": "待确认",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(A) pending",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(A) 负数行[right, reason]",
+      "expected": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "actual": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) tax_cents",
+      "expected": -6400,
+      "actual": -6400,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) taxText",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) payableText",
+      "expected": "¥1,676.00",
+      "actual": "¥1,676.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) statusText",
+      "expected": "已确认",
+      "actual": "已确认",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) pending",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) 负数行[right, reason]",
+      "expected": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "actual": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) tax_cents",
+      "expected": -6400,
+      "actual": -6400,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) taxText",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) payableText",
+      "expected": "¥1,676.00",
+      "actual": "¥1,676.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) statusText",
+      "expected": "已付款",
+      "actual": "已付款",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) pending",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(C) 负数行[right, reason]",
+      "expected": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "actual": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) tax_cents",
+      "expected": -7200,
+      "actual": -7200,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) taxText",
+      "expected": "-¥72.00",
+      "actual": "-¥72.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) payableText",
+      "expected": "¥788.00",
+      "actual": "¥788.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) statusText",
+      "expected": "待确认",
+      "actual": "待确认",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) pending",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) 负数行[right, reason]",
+      "expected": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ],
+        [
+          "-¥880.00",
+          "冲回原因：重复推荐被驳回"
+        ]
+      ],
+      "actual": [
+        [
+          "-¥540.00",
+          "冲回原因：客户在 7 天内退款"
+        ],
+        [
+          "-¥880.00",
+          "冲回原因：重复推荐被驳回"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "case": "未填说明调用 onSubmitDispute[弹层仍开, 错误提示]",
+      "expected": [
+        true,
+        "请填写异议说明"
+      ],
+      "actual": [
+        true,
+        "请填写异议说明"
+      ],
+      "ok": true
+    },
+    {
+      "case": "超大发票 applyInvoiceFile",
+      "expected": [
+        false,
+        "文件超过 10MB 上限，请压缩后再上传"
+      ],
+      "actual": [
+        false,
+        "文件超过 10MB 上限，请压缩后再上传"
+      ],
+      "ok": true
+    },
+    {
+      "case": "错类型发票 applyInvoiceFile",
+      "expected": [
+        false,
+        "只支持 PDF 或 JPG 格式，当前是 .png 文件"
+      ],
+      "actual": [
+        false,
+        "只支持 PDF 或 JPG 格式，当前是 .png 文件"
+      ],
+      "ok": true
+    },
+    {
+      "case": "合法发票 applyInvoiceFile[返回值, 提示]",
+      "expected": [
+        true,
+        "已选择：ok.jpg"
+      ],
+      "actual": [
+        true,
+        "已选择：ok.jpg"
+      ],
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "statement.wxml 含 {{st.taxText}}",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 含 {{st.payableText}}",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 含 {{item.amountText}}",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 含 {{item.reasonText}}",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 不含 .slice(",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 7 天提示",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "rewards.wxml 三金额绑定",
+      "command": "grep",
+      "actual": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "rewards.wxml 三步绑定",
+      "command": "grep",
+      "actual": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": "rewards.wxml 不含 .slice( / Math.",
+      "command": "grep",
+      "actual": [
+        true,
+        true
+      ]
+    }
+  ]
+}

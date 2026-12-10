@@ -2,7 +2,7 @@
 // 同时锁定「纯展示、不做运算」：源码里没有针对金额的算术表达式。
 import * as fs from 'fs';
 import * as path from 'path';
-import { formatYuan, formatMoney, splitCents, centsToRawText } from '../miniprogram/utils/money';
+import { formatYuan, formatMoney, splitCents, centsToRawText, formatNegatedYuan } from '../miniprogram/utils/money';
 
 const MINI = path.join(__dirname, '..', 'miniprogram');
 
@@ -55,19 +55,49 @@ describe('formatYuan: 整数分 → 元（两位小数）', () => {
   });
 });
 
+describe('符号契约 formatNegatedYuan：负分值保留、零与正分值补负号（只拼字符，不取反）', () => {
+  test('接口已给负分值（-6400 / -7200）→ 原样保留负号，绝对值正确', () => {
+    expect(formatNegatedYuan(-6400)).toBe('-¥' + '64.00');
+    expect(formatNegatedYuan(-7200)).toBe('-¥' + '72.00');
+    expect(formatNegatedYuan(-54000)).toBe('-¥' + '540.00');
+    expect(formatNegatedYuan(-1)).toBe('-¥' + '0.01');
+  });
+
+  test('零与最小单位：0 分输出 -¥0.00 的扣减写法，1 分输出 -¥0.01', () => {
+    expect(formatNegatedYuan(0)).toBe('-¥' + '0.00');
+    expect(formatNegatedYuan(1)).toBe('-¥' + '0.01');
+    expect(formatNegatedYuan(-1)).toBe('-¥' + '0.01');
+    expect(formatYuan(0)).toBe('¥' + '0.00'); // 普通金额的零不带负号，两者互不影响
+  });
+
+  test('接口给正分值而业务上是扣减 → 补负号，但从不把负数翻成正数', () => {
+    expect(formatNegatedYuan(6400)).toBe('-¥' + '64.00');
+    expect(formatNegatedYuan(6400)).toBe(formatNegatedYuan(-6400)); // 正负同值输出一致：负值没被翻正
+    expect(formatNegatedYuan(-6400)).not.toBe(formatYuan(6400));
+  });
+
+  test('非整数分仍然抛错，与 formatYuan 同一道校验', () => {
+    expect(() => formatNegatedYuan(1.5)).toThrow(TypeError);
+    expect(() => formatNegatedYuan(NaN)).toThrow(TypeError);
+  });
+});
+
 describe('源码层证据：页面不做金额计算', () => {
   const read = (p: string) => fs.readFileSync(path.join(MINI, p), 'utf8');
-  const pageFiles = ['pages/referral/rewards.ts', 'pages/referral/statement.ts', 'utils/view.ts', 'utils/money.ts'];
+  const pageFiles = ['pages/referral/rewards.ts', 'pages/referral/statement.ts', 'utils/view.ts', 'utils/money.ts', 'utils/format.ts'];
   // 只认真正的算术表达式：运算符左右都是数字 / 金额字段 / 同一行出现的变量（排除 import/export 路径里的 '...'）
   const ARITH = /(?:^|[^\w.\{\(])(-?\d+|\w*(?:cents|amount|tax|carry|payable|settled|pending|deferred)\w*)(\s*[-+*/%]\s*)(-?\d+|\w*(?:cents|amount|tax|carry|payable|settled|pending|deferred)\w*)(?![\w.'])/i;
-  // 字符串里的日期切片（如 ISO 时间取前 10 位）不是金额运算，单独放行
+  // 放行清单只留字符串切片 / 补位（不涉及算术）；负号剥离写成 charAt(0) === '-' 分支，不放行取反
   const ALLOWED = [/slice\(/, /padStart\(/];
+  const BANNED = [/\bMath\.(?:round|floor|ceil|abs)\b/, /\bNumber\([^)]*\)\s*\*/, /\/\s*100\b/, /\*\s*100\b/];
 
   test('金额相关源码里没有针对金额的加减乘除', () => {
     const offenders: { file: string; line: number; code: string; text: string }[] = [];
     for (const f of pageFiles) {
       const src = read(f);
-      src.split(/\r?\n/).forEach((line, i) => {
+      // 去掉块注释 / 行注释后再扫，避免注释里的说明性算式误报
+      src.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/).forEach((codeText, i) => {
+        const line = codeText.replace(/\/\/.*$/, '');
         if (/^\s*(\/\/|\*|import |export \{|from )/.test(line)) return; // 注释与 import 语句
         if (ALLOWED.some((re) => re.test(line))) return; // 明确放行的字符切片 / 负号取反（等价于 abs）
         const m = line.match(ARITH);
@@ -75,6 +105,17 @@ describe('源码层证据：页面不做金额计算', () => {
       });
     }
     expect(offenders).toEqual([]);
+  });
+
+  test('源码里没有 Math 舍入 / ×100 ÷100 之类把「分」与「元」互换的写法', () => {
+    const banned: string[] = [];
+    pageFiles.forEach((f) => {
+      read(f).split(/\r?\n/).forEach((line, i) => {
+        const codeText = line.replace(/\/\/.*$/, '');
+        if (BANNED.some((re) => re.test(codeText))) banned.push(f + ':' + (i + 1) + ' ' + codeText.trim());
+      });
+    });
+    expect(banned).toEqual([]);
   });
 
   test('页面直接展示接口字段，没有任何本地求和 / 求差', () => {

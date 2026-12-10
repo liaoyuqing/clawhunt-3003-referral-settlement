@@ -1,6 +1,6 @@
 // 页面视图模型：把接口返回的整数分 / ISO 时间转成展示字符串。
 // 所有取值都走 money.ts 与 format.ts，这里不出现金额的四则运算。
-import { formatYuan, formatMoney, formatNegatedYuan } from './money';
+import { formatYuan, formatMoney } from './money';
 import { formatDateTime, formatDate } from './format';
 import type { RewardItem, RewardSummary, CalcStep, Statement, StatementLine, StatementStatus } from '../types/referral';
 
@@ -79,7 +79,6 @@ export interface StatementView extends Statement {
   linesView: LineView[];
   carryText: string;
   taxText: string;
-  taxTextNegative: string;
   payableText: string;
   pending: boolean;
   deadlineText: string;
@@ -95,8 +94,8 @@ export function toStatementView(st: Statement): StatementView {
     statusText: STATUS_TEXT[st.status],
     linesView: st.lines.map(toLineView),
     carryText: formatYuan(st.carry_prev_cents),
+    /** 税额定分取自接口（扣减类为负数分），前端只格式化；不取反，接口给正数也如实显示 */
     taxText: formatYuan(st.tax_cents),
-    taxTextNegative: formatNegatedYuan(st.tax_cents),
     payableText: formatYuan(st.payable_cents),
     pending: st.status === 'pending_confirmation',
     deadlineText: formatDateTime(st.auto_confirm_deadline),

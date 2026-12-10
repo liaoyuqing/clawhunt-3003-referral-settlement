@@ -4,57 +4,92 @@
   "cases": [
     {
       "case": "formatYuan(0)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(0)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(0)",
       "actual": "¥0.00"
     },
     {
       "case": "formatYuan(1)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(1)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(1)",
       "actual": "¥0.01"
     },
     {
       "case": "formatYuan(99)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(99)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(99)",
       "actual": "¥0.99"
     },
     {
       "case": "formatYuan(100)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(100)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(100)",
       "actual": "¥1.00"
     },
     {
       "case": "formatYuan(123456)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(123456)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(123456)",
       "actual": "¥1,234.56"
     },
     {
       "case": "formatYuan(-54000)",
-      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(-54000)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(-54000)",
       "actual": "-¥540.00"
     },
     {
       "case": "formatStepFactor(1200)",
-      "command": "require('./dist-evidence/miniprogram/utils/format').formatStepFactor(1200)",
+      "command": "format.formatStepFactor(1200)",
       "actual": "×1.2"
     },
     {
       "case": "formatRate(600)",
-      "command": "require('./dist-evidence/miniprogram/utils/format').formatRate(600)",
+      "command": "format.formatRate(600)",
       "actual": "6%"
     },
     {
+      "case": "formatMilli(800)",
+      "command": "format.formatMilli(800)",
+      "actual": "0.8"
+    },
+    {
+      "case": "formatMilli(1000)",
+      "command": "format.formatMilli(1000)",
+      "actual": "1"
+    },
+    {
+      "case": "formatMilli(1500)",
+      "command": "format.formatMilli(1500)",
+      "actual": "1.5"
+    },
+    {
+      "case": "formatYuan(1.5) 非整数分应报错",
+      "command": "money.formatYuan(1.5)",
+      "actual": "金额必须以整数分传入，收到: 1.5"
+    },
+    {
       "case": "validateDispute(空类型+空说明)",
-      "command": "require('./dist-evidence/miniprogram/utils/dispute').validateDispute('', '')",
+      "command": "dispute.validateDispute('', '')",
       "actual": "请填写异议说明"
     },
     {
       "case": "validateDispute(选了类型但只有空格)",
-      "command": "validateDispute('amount', '   ')",
+      "command": "dispute.validateDispute('amount', '   ')",
       "actual": "请填写异议说明"
     },
     {
+      "case": "validateDispute(0 字)",
+      "command": "dispute.validateDispute('other', '')",
+      "actual": "请填写异议说明"
+    },
+    {
+      "case": "validateDispute(4 字)",
+      "command": "dispute.validateDispute('other', '算错了啊')",
+      "actual": "异议说明至少 5 个字"
+    },
+    {
+      "case": "validateDispute(5 字)",
+      "command": "dispute.validateDispute('other', '金额算错了')",
+      "actual": "OK(空串=可提交)"
+    },
+    {
       "case": "validateInvoiceFile(pdf,10485760B)",
-      "command": "require('./dist-evidence/miniprogram/utils/invoice').validateInvoiceFile({name:'a.pdf',size:10485760,type:'application/pdf'})",
+      "command": "invoice.validateInvoiceFile({name:'a.pdf',size:10485760})",
       "actual": {
         "ok": true,
         "message": ""
@@ -62,7 +97,7 @@
     },
     {
       "case": "validateInvoiceFile(pdf,10485761B)",
-      "command": "validateInvoiceFile({name:'a.pdf',size:10485761})",
+      "command": "invoice.validateInvoiceFile({name:'a.pdf',size:10485761})",
       "actual": {
         "ok": false,
         "message": "文件超过 10MB 上限，请压缩后再上传"
@@ -70,95 +105,15 @@
     },
     {
       "case": "validateInvoiceFile(png)",
-      "command": "validateInvoiceFile({name:'a.png',size:1024,type:'image/png'})",
+      "command": "invoice.validateInvoiceFile({name:'a.png',size:1024})",
       "actual": {
         "ok": false,
         "message": "只支持 PDF 或 JPG 格式，当前是 .png 文件"
       }
     },
     {
-      "case": "formatYuan(175000)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(175000)",
-      "actual": "¥1,750.00"
-    },
-    {
-      "case": "formatYuan(88000)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(88000)",
-      "actual": "¥880.00"
-    },
-    {
-      "case": "formatYuan(78600)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(78600)",
-      "actual": "¥786.00"
-    },
-    {
-      "case": "formatYuan(6400)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(6400)",
-      "actual": "¥64.00"
-    },
-    {
-      "case": "formatNegatedYuan(6400)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatNegatedYuan(6400)",
-      "actual": "-¥64.00"
-    },
-    {
-      "case": "formatNegatedYuan(7200)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatNegatedYuan(7200)",
-      "actual": "-¥72.00"
-    },
-    {
-      "case": "formatYuan(78800)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(78800)",
-      "actual": "¥788.00"
-    },
-    {
-      "case": "formatYuan(167600)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(167600)",
-      "actual": "¥1,676.00"
-    },
-    {
-      "case": "formatYuan(-88000)",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(-88000)",
-      "actual": "-¥880.00"
-    },
-    {
-      "case": "formatYuan(1.5) 非整数分应报错",
-      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(1.5)",
-      "actual": "金额必须以整数分传入，收到: 1.5"
-    },
-    {
-      "case": "formatMilli(800)",
-      "command": "require('./dist-evidence/miniprogram/utils/format').formatMilli(800)",
-      "actual": "0.8"
-    },
-    {
-      "case": "formatMilli(1000)",
-      "command": "formatMilli(1000)",
-      "actual": "1"
-    },
-    {
-      "case": "formatMilli(1500)",
-      "command": "formatMilli(1500)",
-      "actual": "1.5"
-    },
-    {
-      "case": "validateDispute(0 字)",
-      "command": "validateDispute('other', '')",
-      "actual": "请填写异议说明"
-    },
-    {
-      "case": "validateDispute(4 字)",
-      "command": "validateDispute('other', '算错了啊')",
-      "actual": "异议说明至少 5 个字"
-    },
-    {
-      "case": "validateDispute(5 字)",
-      "command": "validateDispute('other', '金额算错了')",
-      "actual": "OK(空串=可提交)"
-    },
-    {
       "case": "validateInvoiceFile(jpg,1MB)",
-      "command": "validateInvoiceFile({name:'a.jpg',size:1048576,type:'image/jpeg'})",
+      "command": "invoice.validateInvoiceFile({name:'a.jpg',size:1048576})",
       "actual": {
         "ok": true,
         "message": ""
@@ -166,10 +121,154 @@
     },
     {
       "case": "validateInvoiceFile(0B)",
-      "command": "validateInvoiceFile({name:'a.pdf',size:0})",
+      "command": "invoice.validateInvoiceFile({name:'a.pdf',size:0})",
       "actual": {
         "ok": false,
         "message": "文件是空的，请重新选择"
+      }
+    },
+    {
+      "case": "toSummaryView(pending) 三金额",
+      "command": "view.toSummaryView(REWARDS_MOCK.pending.summary)",
+      "actual": {
+        "settled": "¥1,280.00",
+        "pending": "¥2,280.00",
+        "deferred": "¥630.00",
+        "settledRaw": "128000",
+        "pendingRaw": "228000",
+        "deferredRaw": "63000"
+      }
+    },
+    {
+      "case": "rows.length",
+      "command": "rows.length",
+      "actual": 5
+    },
+    {
+      "case": "row[0] 五字段",
+      "command": "toRewardRow(items[0])",
+      "actual": {
+        "customer_name": "Bramble Foods 供应链（虚构）",
+        "convertedText": "2026-11-18 14:20",
+        "rule_version": "R-2026.09",
+        "amountText": "¥1,280.00",
+        "status_text": "已结算"
+      }
+    },
+    {
+      "case": "row[1] 积分行",
+      "command": "toRewardRow(items[1]).pointsText",
+      "actual": "480 积分"
+    },
+    {
+      "case": "row[4] 负数冲回行",
+      "command": "toRewardRow(items[4])",
+      "actual": {
+        "amountText": "-¥540.00",
+        "isNegative": true,
+        "reverse_reason": "客户在 7 天内退款",
+        "status_text": "已冲回"
+      }
+    },
+    {
+      "case": "rr-0003 calc_trace 三步",
+      "command": "toRewardRow(items[2]).steps.map(s => [s.stepNo, s.formula, s.valueText])",
+      "actual": [
+        [
+          1,
+          "首笔实收 × 比例",
+          "¥45,500.00"
+        ],
+        [
+          2,
+          "阶梯系数",
+          "×1.2"
+        ],
+        [
+          3,
+          "封顶规则",
+          "¥3,000.00"
+        ]
+      ]
+    },
+    {
+      "case": "statement(pending)",
+      "command": "view.toStatementView(STATEMENTS_MOCK.pending)",
+      "actual": {
+        "status": "待确认",
+        "pending": true,
+        "periodText": "2026.11.01 — 2026.11.30",
+        "carryText": "¥0.00",
+        "taxText": "-¥64.00",
+        "payableText": "¥1,676.00",
+        "tail4": "4271",
+        "negLines": [
+          [
+            "-¥540.00",
+            "冲回原因：客户在 7 天内退款"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "statement(confirmed)",
+      "command": "view.toStatementView(STATEMENTS_MOCK.confirmed)",
+      "actual": {
+        "status": "已确认",
+        "pending": false,
+        "periodText": "2026.11.01 — 2026.11.30",
+        "carryText": "¥0.00",
+        "taxText": "-¥64.00",
+        "payableText": "¥1,676.00",
+        "tail4": "4271",
+        "negLines": [
+          [
+            "-¥540.00",
+            "冲回原因：客户在 7 天内退款"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "statement(paid)",
+      "command": "view.toStatementView(STATEMENTS_MOCK.paid)",
+      "actual": {
+        "status": "已付款",
+        "pending": false,
+        "periodText": "2026.11.01 — 2026.11.30",
+        "carryText": "¥0.00",
+        "taxText": "-¥64.00",
+        "payableText": "¥1,676.00",
+        "tail4": "4271",
+        "negLines": [
+          [
+            "-¥540.00",
+            "冲回原因：客户在 7 天内退款"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "statement(reversed)",
+      "command": "view.toStatementView(STATEMENTS_MOCK.reversed)",
+      "actual": {
+        "status": "待确认",
+        "pending": true,
+        "periodText": "2026.11.01 — 2026.11.30",
+        "carryText": "¥0.00",
+        "taxText": "-¥72.00",
+        "payableText": "¥788.00",
+        "tail4": "4271",
+        "negLines": [
+          [
+            "-¥540.00",
+            "冲回原因：客户在 7 天内退款"
+          ],
+          [
+            "-¥880.00",
+            "冲回原因：重复推荐被驳回"
+          ]
+        ]
       }
     }
   ]

@@ -14,7 +14,7 @@ function stepValueText(step: CalcStep): string {
   return String(step.value);
 }
 
-Page({
+const rewardsPageOptions: Record<string, any> & ThisType<MpPageInstance> = {
   data: {
     scenario: 'A',
     loading: true,
@@ -55,4 +55,6 @@ Page({
     this.load();
     wx.stopPullDownRefresh();
   },
-});
+};
+
+Page(rewardsPageOptions);

@@ -17,18 +17,34 @@ function assertIntegerCents(cents: unknown): number {
   return cents;
 }
 
+/** 整数分的十进制数字串 + 是否有负号 → 展示文本；全程只做拆位，不碰数值 */
+function renderCentsDigits(plain: string, negative: boolean): string {
+  const raw = plain.padStart(3, '0');
+  const fen = raw.slice(-2); // 角分：末两位
+  const yuan = raw.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // 元：其余高位，千分位
+  return (negative ? '-' : '') + '¥' + yuan + '.' + fen;
+}
+
 /** 整数分 → 元字符串（两位小数、千分位分隔、负数前置「-」） */
 export function formatYuan(cents: number): string {
   assertIntegerCents(cents);
   // 负号只从字符串首字符剥离，数值本身不做任何运算
   const plain = String(cents);
   const negative = plain.charAt(0) === '-';
-  const rawText = negative ? plain.slice(1) : plain;
-  const raw = rawText.padStart(3, '0');
-  const fen = raw.slice(-2); // 角分：末两位
-  const yuan = raw.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // 元：其余高位，千分位
-  return (negative ? '-' : '') + '¥' + yuan + '.' + fen;
+  return renderCentsDigits(negative ? plain.slice(1) : plain, negative);
 }
+
+/** 扣减类金额的兜底格式化：接口给正数时补一个负号（只拼字符），给负数时同样保留负号，从不把负数翻正 */
+export function formatNegatedYuan(cents: number): string {
+  assertIntegerCents(cents);
+  const plain = String(cents);
+  // 负号先从首字符剥掉，再由渲染层恒定拼一个「-」，输出恒为扣减形态（绝不出现「-¥-64.00」）
+  return renderCentsDigits(plain.charAt(0) === '-' ? plain.slice(1) : plain, true);
+}
+
+// 符号契约：扣减类金额（个税、冲回行）由接口直接给「已带负号的分值」，
+// 页面用 formatYuan 原样保留负号，不取反、不重算；formatNegatedYuan 只作为
+// 旧接口给正数时的兜底（页面上没有调用），它同样只拼字符，不参与求和求差。
 
 /** 带负数判断的格式化，WXML 直接取 text / negative */
 export function formatMoney(cents: number): MoneyFormatResult {
@@ -55,12 +71,4 @@ export function splitCents(cents: number): MoneyFormatResult & { major: string; 
     major: text.slice(0, dot),
     minor: text.slice(dot + 1),
   };
-}
-/** 扣减类金额展示：接口给正数税额，页面上以「-¥64.00」形式呈现。
- * 实现是把分文本前面补一个「-」再交给 formatYuan 拆位，依旧不对数值做任何运算；
- * 接口本来就是负数时直接沿用原符号，避免出现「--」。 */
-export function formatNegatedYuan(cents: number): string {
-  assertIntegerCents(cents);
-  const plain = String(cents);
-  return formatYuan(Number(plain.charAt(0) === '-' ? plain : '-' + plain));
 }

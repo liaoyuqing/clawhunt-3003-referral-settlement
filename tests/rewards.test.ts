@@ -114,3 +114,117 @@ describe('mock 覆盖四种情况', () => {
     }
   });
 });
+
+describe('ROUND-5 视图模型层：直接调页面逻辑断言 setData', () => {
+  test('[视图模型] 奖励页 A：onLoad 后 setData 的三金额（元两位小数）与接口原值（整数分）', async () => {
+    const page = makePage(record.pages.page);
+    page.data.rows = [];
+    page.data.summary = null;
+    page.data.expandedId = '';
+    page.onLoad({ scenario: 'A' });
+    expect(page.data.loading).toBe(true);
+    await flush();
+    expect(page.data.loading).toBe(false);
+    expect(page.data.scenario).toBe('A');
+    expect(page.data.summary.settled).toBe('¥' + '1,280.00');
+    expect(page.data.summary.pending).toBe('¥' + '2,280.00');
+    expect(page.data.summary.deferred).toBe('¥' + '630.00');
+    expect(page.data.summary.settledRaw).toBe('128000');
+    expect(page.data.summary.pendingRaw).toBe('228000');
+    expect(page.data.summary.deferredRaw).toBe('63000');
+  });
+
+  test('[视图模型] 每条明细都带客户企业名 / 转化时间 / 规则版本 / 金额或积分 / 状态', async () => {
+    const page = makePage(record.pages.page);
+    page.onLoad({ scenario: 'A' });
+    await flush();
+    const rows = page.data.rows;
+    expect(rows.length).toBe(5);
+    const ids = ['rr-0001', 'rr-0002', 'rr-0003', 'rr-0004', 'rr-0005'];
+    const times = ['2026-11-18 14:20', '2026-11-20 09:05', '2026-11-26 16:40', '2026-11-29 11:12', '2026-11-30 10:00'];
+    const rules = ['R-2026.09', 'R-2026.09', 'R-2026.11', 'R-2026.11', 'R-2026.11'];
+    for (let k = 0; k < 5; k += 1) {
+      const r = rows[k];
+      expect(r.id).toBe(ids[k]);
+      expect(r.customer_name.length > 3).toBe(true);
+      expect(r.convertedText).toBe(times[k]);
+      expect(r.rule_version).toBe(rules[k]);
+      expect(r.status_text.length > 1).toBe(true);
+      expect(typeof r.amountText).toBe('string');
+      expect(r.pointsText.length + r.amountText.length > 3).toBe(true);
+    }
+    expect(rows[0].amountText).toBe('¥' + '1,280.00');
+    expect(rows[1].pointsText).toBe('480 积分');
+    expect(rows[1].amountText).toBe('¥' + '0.00');
+    expect(rows[3].amountText).toBe('¥' + '630.00');
+  });
+
+  test('[视图模型] 负数冲回行：amountText 以 -¥ 开头、isNegative=true、带冲回原因', async () => {
+    const page = makePage(record.pages.page);
+    page.onLoad({ scenario: 'A' });
+    await flush();
+    const row = page.data.rows[4];
+    expect(row.id).toBe('rr-0005');
+    expect(row.isNegative).toBe(true);
+    expect(row.amountText).toBe('-¥' + '540.00');
+    expect(row.amountText.charAt(0)).toBe('-');
+    expect(row.reverse_reason).toBe('客户在 7 天内退款');
+    expect(row.status_text).toBe('已冲回');
+  });
+
+  test('[视图模型] 点击明细：expandedId 切换，点开的行带三步 calc_trace（首笔实收×比例 → 阶梯系数 → 封顶）', async () => {
+    const page = makePage(record.pages.page);
+    page.onLoad({ scenario: 'A' });
+    await flush();
+    expect(page.data.expandedId).toBe('');
+    page.onToggleTrace({ currentTarget: { dataset: { id: 'rr-0003' } } });
+    expect(page.data.expandedId).toBe('rr-0003');
+    const row = page.data.rows[2];
+    expect(row.steps.length).toBe(3);
+    expect(row.steps[0].stepNo).toBe(1);
+    expect(row.steps[0].formula).toBe('首笔实收 × 比例');
+    expect(row.steps[0].valueText).toBe('¥' + '45,500.00');
+    expect(row.steps[1].stepNo).toBe(2);
+    expect(row.steps[1].formula).toBe('阶梯系数');
+    expect(row.steps[1].valueText).toBe('×1.2');
+    expect(row.steps[2].stepNo).toBe(3);
+    expect(row.steps[2].formula).toBe('封顶规则');
+    expect(row.steps[2].valueText).toBe('¥' + '3,000.00');
+    expect(row.steps[2].text).toContain('单笔封顶 3000 元');
+    page.onToggleTrace({ currentTarget: { dataset: { id: 'rr-0003' } } });
+    expect(page.data.expandedId).toBe('');
+  });
+
+  test('[视图模型] 冲回行的 calc_trace 第三步写明冲回原因', async () => {
+    const page = makePage(record.pages.page);
+    page.onLoad({ scenario: 'A' });
+    await flush();
+    const row = page.data.rows[4];
+    expect(row.steps.length).toBe(3);
+    expect(row.steps[2].text).toContain('客户在 7 天内退款');
+    expect(row.steps[2].text).toContain('冲回');
+  });
+});
+
+describe('ROUND-5 模板静态层：奖励页的金额只来自绑定', () => {
+  test('[模板静态] rewards.wxml 只绑定 summary/row 字段，不出现 .slice( 或 Math./ 写死符号', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const wxml = String(fs.readFileSync(path.join(__dirname, '..', 'miniprogram', 'pages', 'referral', 'rewards.wxml'), 'utf8'));
+    expect(wxml).toContain('{{summary.settled}}');
+    expect(wxml).toContain('{{summary.pending}}');
+    expect(wxml).toContain('{{summary.deferred}}');
+    expect(wxml).toContain('{{item.amountText}}');
+    expect(wxml).toContain('{{item.reverse_reason}}');
+    expect(wxml).toContain('{{expandedId === item.id}}');
+    expect(wxml).toContain('{{step.stepNo}}');
+    expect(wxml).toContain('{{step.formula}}');
+    expect(wxml).toContain('{{step.text}}');
+    expect(wxml.indexOf('.slice(')).toBe(-1);
+    expect(wxml.indexOf('Math.')).toBe(-1);
+    const ts = String(fs.readFileSync(path.join(__dirname, '..', 'miniprogram', 'pages', 'referral', 'rewards.ts'), 'utf8'));
+    expect(ts.indexOf('Math.')).toBe(-1);
+    expect(ts.indexOf('amountText +')).toBe(-1);
+    expect(ts.indexOf('amountText -')).toBe(-1);
+  });
+});

@@ -23,9 +23,20 @@ function fakeWx() {
 }
 
 g.wx = fakeWx();
-g.Page = (opts: any) => { record.pages[String(opts.__name || 'page')] = opts; };
-g.Component = (opts: any) => { record.components[String(opts.__name || 'component')] = opts; };
-
+// 按「最近一次进入的页面源码路径」登记（用 --page-source=<路径> 测试参数传入，jest 会让所有模块共享 process.argv）。
+// 不再从 Page 的 options / 模块名派生键：本机字符串派生值不可靠。
+function currentPageKey(): string {
+  const argv = (globalThis as any).process ? (globalThis as any).process.argv : [];
+  let found = '';
+  for (let k = 0; k < argv.length; k += 1) {
+    const arg = String(argv[k]);
+    if (arg.indexOf('--page-source=') === 0) found = arg.slice('--page-source='.length);
+  }
+  return found || 'page';
+}
+g.Page = (opts: any) => { record.pages['page'] = opts; record.pages[currentPageKey()] = opts; };
+g.Component = (opts: any) => { record.components['component'] = opts; };
 g.__resetWxCalls = () => { record.wxCalls.length = 0; };
+
 
 export { record };

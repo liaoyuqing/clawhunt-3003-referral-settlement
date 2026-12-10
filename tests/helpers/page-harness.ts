@@ -34,3 +34,9 @@ export function makeComponent(opts: any) {
 }
 
 export const flush = () => new Promise((r) => setTimeout(r, 0));
+export function dumpPage(page: any) {
+  const data = page.data;
+  const st = data.st;
+  const lines = st && st.linesView ? st.linesView.length : -999;
+  return 'st=' + (st ? 'yes' : 'no') + ' lines=' + lines + ' keys=' + Object.keys(data).join(',') + ' linesView0=' + JSON.stringify(st && st.linesView && st.linesView[0]);
+}

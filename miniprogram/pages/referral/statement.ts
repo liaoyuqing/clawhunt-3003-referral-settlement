@@ -12,7 +12,7 @@ import { toStatementView } from '../../utils/view';
 
 const SCENARIO_LABEL: Record<string, string> = { A: '待确认', B: '已确认', C: '已付款', D: '含负数冲回行' };
 
-Page({
+const statementPageOptions: Record<string, any> & ThisType<MpPageInstance> = {
   data: {
     scenario: 'A',
     scenarioLabel: '待确认',
@@ -127,6 +127,8 @@ Page({
   onInvoiceChooseFail(e: WechatMiniprogram.CustomEvent) {
     this.setData({ invoiceError: '选择文件失败：' + ((e && (e as unknown as { detail?: string }).detail) || '') });
   },
-});
+};
+
+Page(statementPageOptions);
 
 export { MAX_INVOICE_BYTES, ALLOWED_MIME };

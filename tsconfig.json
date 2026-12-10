@@ -24,6 +24,7 @@
   },
   "include": [
     "miniprogram/**/*.ts",
+    "typings/**/*.d.ts",
     "tests/helpers/miniprogram-shim.d.ts"
   ]
 }

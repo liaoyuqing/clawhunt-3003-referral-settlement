@@ -1,0 +1,33 @@
+﻿[evidence] formatYuan(0) => "¥0.00"
+[evidence] formatYuan(1) => "¥0.01"
+[evidence] formatYuan(99) => "¥0.99"
+[evidence] formatYuan(100) => "¥1.00"
+[evidence] formatYuan(123456) => "¥1,234.56"
+[evidence] formatYuan(-54000) => "-¥540.00"
+[evidence] formatStepFactor(1200) => "×1.2"
+[evidence] formatRate(600) => "6%"
+[evidence] formatMilli(800) => "0.8"
+[evidence] formatMilli(1000) => "1"
+[evidence] formatMilli(1500) => "1.5"
+[evidence] formatYuan(1.5) 非整数分应报错 => "金额必须以整数分传入，收到: 1.5"
+[evidence] validateDispute(空类型+空说明) => "请填写异议说明"
+[evidence] validateDispute(选了类型但只有空格) => "请填写异议说明"
+[evidence] validateDispute(0 字) => "请填写异议说明"
+[evidence] validateDispute(4 字) => "异议说明至少 5 个字"
+[evidence] validateDispute(5 字) => "OK(空串=可提交)"
+[evidence] validateInvoiceFile(pdf,10485760B) => {"ok":true,"message":""}
+[evidence] validateInvoiceFile(pdf,10485761B) => {"ok":false,"message":"文件超过 10MB 上限，请压缩后再上传"}
+[evidence] validateInvoiceFile(png) => {"ok":false,"message":"只支持 PDF 或 JPG 格式，当前是 .png 文件"}
+[evidence] validateInvoiceFile(jpg,1MB) => {"ok":true,"message":""}
+[evidence] validateInvoiceFile(0B) => {"ok":false,"message":"文件是空的，请重新选择"}
+[evidence] toSummaryView(pending) 三金额 => {"settled":"¥1,280.00","pending":"¥2,280.00","deferred":"¥630.00","settledRaw":"128000","pendingRaw":"228000","deferredRaw":"63000"}
+[evidence] rows.length => 5
+[evidence] row[0] 五字段 => {"customer_name":"Bramble Foods 供应链（虚构）","convertedText":"2026-11-18 14:20","rule_version":"R-2026.09","amountText":"¥1,280.00","status_text":"已结算"}
+[evidence] row[1] 积分行 => "480 积分"
+[evidence] row[4] 负数冲回行 => {"amountText":"-¥540.00","isNegative":true,"reverse_reason":"客户在 7 天内退款","status_text":"已冲回"}
+[evidence] rr-0003 calc_trace 三步 => [[1,"首笔实收 × 比例","¥45,500.00"],[2,"阶梯系数","×1.2"],[3,"封顶规则","¥3,000.00"]]
+[evidence] statement(pending) => {"status":"待确认","pending":true,"periodText":"2026.11.01 — 2026.11.30","carryText":"¥0.00","taxText":"-¥64.00","payableText":"¥1,676.00","tail4":"4271","negLines":[["-¥540.00","冲回原因：客户在 7 天内退款"]]}
+[evidence] statement(confirmed) => {"status":"已确认","pending":false,"periodText":"2026.11.01 — 2026.11.30","carryText":"¥0.00","taxText":"-¥64.00","payableText":"¥1,676.00","tail4":"4271","negLines":[["-¥540.00","冲回原因：客户在 7 天内退款"]]}
+[evidence] statement(paid) => {"status":"已付款","pending":false,"periodText":"2026.11.01 — 2026.11.30","carryText":"¥0.00","taxText":"-¥64.00","payableText":"¥1,676.00","tail4":"4271","negLines":[["-¥540.00","冲回原因：客户在 7 天内退款"]]}
+[evidence] statement(reversed) => {"status":"待确认","pending":true,"periodText":"2026.11.01 — 2026.11.30","carryText":"¥0.00","taxText":"-¥72.00","payableText":"¥788.00","tail4":"4271","negLines":[["-¥540.00","冲回原因：客户在 7 天内退款"],["-¥880.00","冲回原因：重复推荐被驳回"]]}
+OK: 证据写入 delivery-evidence/run-summary.json，共 32 条
