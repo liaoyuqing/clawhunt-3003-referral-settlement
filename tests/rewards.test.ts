@@ -247,3 +247,36 @@ describe('ROUND-5 模板静态层：奖励页的金额只来自绑定', () => {
     expect(ts.indexOf('amountText -')).toBe(-1);
   });
 });
+
+describe('展开行的 key 是接口 id，不是客户名', () => {
+  test('[视图模型] 同名不同 id 两行：切换第一行只扩展第一行，第二行仍收起', async () => {
+    const raw = await contract.fetchRewards('A');
+    const base: any = raw.items[0];
+    const first = toRewardRow({ ...base, id: 'rr-same-name-1', customer_name: '同名企业（虚构）' } as any, stepText);
+    const second = toRewardRow({ ...base, id: 'rr-same-name-2', customer_name: '同名企业（虚构）' } as any, stepText);
+    expect(first.customer_name).toBe(second.customer_name); // 两行同名
+    expect(first.id).not.toBe(second.id); // 但 id 不同
+    const page = makePage(record.pages.page);
+    page.onLoad({ scenario: 'A' });
+    await flush();
+    page.setData({ rows: [first, second], expandedId: '' });
+    page.onToggleTrace({ currentTarget: { dataset: { id: first.id } } });
+    expect(page.data.expandedId).toBe(first.id);
+    // 模板里 wx:if="expandedId === item.id"：只有第一行为 true，第二行仍收起
+    expect(page.data.rows.map((r: any) => page.data.expandedId === r.id)).toEqual([true, false]);
+    page.onToggleTrace({ currentTarget: { dataset: { id: second.id } } });
+    expect(page.data.expandedId).toBe(second.id);
+    expect(page.data.rows.map((r: any) => page.data.expandedId === r.id)).toEqual([false, true]);
+  });
+
+  test('[视图模型] 四种情况的所有明细行 id 唯一，且与客户名不同', async () => {
+    for (const key of ['A', 'B', 'C', 'D']) {
+      const raw = await contract.fetchRewards(key);
+      const rows = raw.items.map((item: any) => toRewardRow(item, stepText));
+      const ids = rows.map((r: any) => r.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.every((id: any) => typeof id === 'string' && id.length > 0)).toBe(true);
+      expect(rows.every((r: any) => r.id !== r.customer_name)).toBe(true);
+    }
+  });
+});

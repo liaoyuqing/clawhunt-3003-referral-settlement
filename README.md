@@ -16,10 +16,11 @@
 ```bash
 npm install                 # 依赖走共享池 junction，见 .dsh/skills/clawhunt-bidding/scripts/deps-pool.mjs
 npm run typecheck           # tsc --noEmit
-node jest-run.mjs           # jest（5 suites / 86 用例），输出末行为 PASS=86 FAIL=0
+node jest-run.mjs           # jest（5 suites / 88 用例），输出末行为 PASS=88 FAIL=0
 npm run build:npm           # 复制 tdesign-miniprogram 到 miniprogram/miniprogram_npm
 node tools/check-templates.js   # 13 条模板静态断言 → delivery-evidence/template-summary.json
-node tools/check-no-amount-math.js  # 金额算术守卫：view.ts + 两个页面里 _cents 参与 + - * / 必须 0 处
+node tools/money-check.js   # 纯 Node、零依赖的金额自检（不经 jest）：8 个用例，末行 MONEY_CHECK=OK cases=8
+node tools/check-no-amount-math.js  # 金额算术守卫：view.ts 与两个页面里 _cents 不参与四则运算
 node tools/simulate-pages.js    # 32 条结算单页面实测（onLoad / 异议 / 发票）→ page-sim.json
 node tools/simulate-rewards.js  # 12 条奖励页实测（三金额 / 明细 / calc_trace 展开）→ rewards-sim.json
 node tools/capture-evidence.js  # 32 条纯函数实测 → run-summary.json

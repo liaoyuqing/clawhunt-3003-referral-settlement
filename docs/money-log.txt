@@ -1,0 +1,10 @@
+[money] formatYuan(0) => "¥0.00"，期望 "¥0.00" (OK)
+[money] formatYuan(1) => "¥0.01"，期望 "¥0.01" (OK)
+[money] formatYuan(99) => "¥0.99"，期望 "¥0.99" (OK)
+[money] formatYuan(100) => "¥1.00"，期望 "¥1.00" (OK)
+[money] formatYuan(123456) => "¥1,234.56"，期望 "¥1,234.56" (OK)
+[money] formatYuan(-54000) => "-¥540.00"，期望 "-¥540.00" (OK)
+[money] formatYuan(-88000) => "-¥880.00"，期望 "-¥880.00" (OK)
+[money] formatYuan(-7200) => "-¥72.00"，期望 "-¥72.00" (OK)
+MONEY_CHECK=OK cases=8
+MONEY_EXIT=0 
