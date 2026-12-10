@@ -16,10 +16,10 @@
 ```bash
 npm install                 # 依赖走共享池 junction，见 .dsh/skills/clawhunt-bidding/scripts/deps-pool.mjs
 npm run typecheck           # tsc --noEmit
-node jest-run.mjs           # jest（5 suites / 84 用例），输出末行为 PASS=84 FAIL=0
+node jest-run.mjs           # jest（5 suites / 85 用例），输出末行为 PASS=85 FAIL=0
 npm run build:npm           # 复制 tdesign-miniprogram 到 miniprogram/miniprogram_npm
-node tools/check-templates.js   # 9 条模板静态断言 → delivery-evidence/template-summary.json
-node tools/simulate-pages.js    # 28 条结算单页面实测（onLoad / 异议 / 发票）→ page-sim.json
+node tools/check-templates.js   # 13 条模板静态断言 → delivery-evidence/template-summary.json
+node tools/simulate-pages.js    # 32 条结算单页面实测（onLoad / 异议 / 发票）→ page-sim.json
 node tools/simulate-rewards.js  # 12 条奖励页实测（三金额 / 明细 / calc_trace 展开）→ rewards-sim.json
 node tools/capture-evidence.js  # 32 条纯函数实测 → run-summary.json
 ```
@@ -65,6 +65,6 @@ tools/                          证据采集与 miniprogram_npm 构建脚本
 1. **视图模型层**：`tests/*.test.ts` 与 `tools/simulate-pages.js`、`tools/simulate-rewards.js` 直接执行页面逻辑（onLoad / onToggleTrace / onConfirm / onSubmitDispute / applyInvoiceFile），断言 setData 写出的字段；真实输出在 `docs/pages-log.txt`、`docs/rewards-log.txt`。
 2. **模板静态层**：对 `*.wxml` 源码断言绑定 token 与「模板里不调用方法」；输出在 `docs/templates-log.txt`。
 3. **纯函数层**：`tools/capture-evidence.js` 的 32 条实测在 `docs/evidence-log.txt`。
-4. **截图**：`docs/screenshots/` 六张（435×939 JPEG，取自微信开发者工具模拟器）。本轮未重拍，因为开发者工具的自动化接口需要用户在工具内点击授权。
+4. **截图**：`docs/screenshots/` 七张（435×939 JPEG，取自微信开发者工具模拟器自动化桥）。A/B/C/D 四张整页与 D 明细区特写为本轮重拍：D 整页可见 `-¥540.00`、`-¥880.00`、`-¥72.00` 与两条冲回原因，`D-statement-detail.jpg` 是同一张整页的明细区 2 倍放大裁切（870×1060），放大后行内金额与原因文字可直接辨认。
 
 验收条款 → 实现位置 → 证据命令 → 实测结果的完整对照见 `CRITERIA.md`。

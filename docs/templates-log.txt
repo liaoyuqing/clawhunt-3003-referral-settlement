@@ -1,10 +1,15 @@
-﻿[template] statement.wxml 含 {{st.taxText}} => true
+[template] statement.wxml 含 {{st.taxTextNegative}} => true
 [template] statement.wxml 含 {{st.payableText}} => true
 [template] statement.wxml 含 {{item.amountText}} => true
 [template] statement.wxml 含 {{item.reasonText}} => true
 [template] statement.wxml 不含 .slice( => true
+[template] statement.wxml 正文不含 -{{ 写死负号 => true
+[template] statement.wxml 不含金额字面量 ¥数字 => true
 [template] statement.wxml 7 天提示 => true
 [template] rewards.wxml 三金额绑定 => [true,true,true]
 [template] rewards.wxml 三步绑定 => [true,true,true]
 [template] rewards.wxml 不含 .slice( / Math. => [true,true]
-OK: 模板静态断言写入 delivery-evidence/template-summary.json，共 9 条
+[template] rewards.wxml 正文不含 -{{ 写死负号 => true
+[template] rewards.wxml 不含金额字面量 ¥数字 => true
+OK: 模板静态断言写入 delivery-evidence/template-summary.json，共 13 条
+TEMPLATE_EXIT=0 

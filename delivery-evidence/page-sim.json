@@ -14,6 +14,12 @@
       "ok": true
     },
     {
+      "case": "statement onLoad(A) taxTextNegative",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
       "case": "statement onLoad(A) payableText",
       "expected": "¥1,676.00",
       "actual": "¥1,676.00",
@@ -55,6 +61,12 @@
     },
     {
       "case": "statement onLoad(B) taxText",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(B) taxTextNegative",
       "expected": "-¥64.00",
       "actual": "-¥64.00",
       "ok": true
@@ -106,6 +118,12 @@
       "ok": true
     },
     {
+      "case": "statement onLoad(C) taxTextNegative",
+      "expected": "-¥64.00",
+      "actual": "-¥64.00",
+      "ok": true
+    },
+    {
       "case": "statement onLoad(C) payableText",
       "expected": "¥1,676.00",
       "actual": "¥1,676.00",
@@ -147,6 +165,12 @@
     },
     {
       "case": "statement onLoad(D) taxText",
+      "expected": "-¥72.00",
+      "actual": "-¥72.00",
+      "ok": true
+    },
+    {
+      "case": "statement onLoad(D) taxTextNegative",
       "expected": "-¥72.00",
       "actual": "-¥72.00",
       "ok": true

@@ -1,6 +1,6 @@
 // 页面视图模型：把接口返回的整数分 / ISO 时间转成展示字符串。
 // 所有取值都走 money.ts 与 format.ts，这里不出现金额的四则运算。
-import { formatYuan, formatMoney } from './money';
+import { formatYuan, formatMoney, formatNegatedYuan } from './money';
 import { formatDateTime, formatDate } from './format';
 import type { RewardItem, RewardSummary, CalcStep, Statement, StatementLine, StatementStatus } from '../types/referral';
 
@@ -79,6 +79,7 @@ export interface StatementView extends Statement {
   linesView: LineView[];
   carryText: string;
   taxText: string;
+  taxTextNegative: string;
   payableText: string;
   pending: boolean;
   deadlineText: string;
@@ -96,6 +97,10 @@ export function toStatementView(st: Statement): StatementView {
     carryText: formatYuan(st.carry_prev_cents),
     /** 税额定分取自接口（扣减类为负数分），前端只格式化；不取反，接口给正数也如实显示 */
     taxText: formatYuan(st.tax_cents),
+    /** 代扣税额在模板里的展示形态：扣减类金额恒以「-¥」呈现（只拼字符，不做数值取反），
+     *  既避免 WXML 里出现 -{{...}} 把负号写死在模板，也不依赖后端一定返回负数；
+     *  正常契约下后端给 -7200，本字段与 taxText 完全一致（见 statement.test.ts 的等式断言）。 */
+    taxTextNegative: formatNegatedYuan(st.tax_cents),
     payableText: formatYuan(st.payable_cents),
     pending: st.status === 'pending_confirmation',
     deadlineText: formatDateTime(st.auto_confirm_deadline),

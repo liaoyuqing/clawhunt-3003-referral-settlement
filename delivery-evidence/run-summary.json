@@ -200,6 +200,7 @@
         "periodText": "2026.11.01 — 2026.11.30",
         "carryText": "¥0.00",
         "taxText": "-¥64.00",
+        "taxTextNegative": "-¥64.00",
         "payableText": "¥1,676.00",
         "tail4": "4271",
         "negLines": [
@@ -219,6 +220,7 @@
         "periodText": "2026.11.01 — 2026.11.30",
         "carryText": "¥0.00",
         "taxText": "-¥64.00",
+        "taxTextNegative": "-¥64.00",
         "payableText": "¥1,676.00",
         "tail4": "4271",
         "negLines": [
@@ -238,6 +240,7 @@
         "periodText": "2026.11.01 — 2026.11.30",
         "carryText": "¥0.00",
         "taxText": "-¥64.00",
+        "taxTextNegative": "-¥64.00",
         "payableText": "¥1,676.00",
         "tail4": "4271",
         "negLines": [
@@ -257,6 +260,7 @@
         "periodText": "2026.11.01 — 2026.11.30",
         "carryText": "¥0.00",
         "taxText": "-¥72.00",
+        "taxTextNegative": "-¥72.00",
         "payableText": "¥788.00",
         "tail4": "4271",
         "negLines": [

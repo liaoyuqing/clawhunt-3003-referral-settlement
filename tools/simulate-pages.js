@@ -48,6 +48,7 @@ function flush() { return new Promise(function (r) { setTimeout(r, 0); }); }
     const st = page.data.st;
     rec('statement onLoad(' + scenario + ') tax_cents', scenario === 'D' ? -7200 : -6400, st.tax_cents);
     rec('statement onLoad(' + scenario + ') taxText', scenario === 'D' ? '-¥72.00' : '-¥64.00', st.taxText);
+    rec('statement onLoad(' + scenario + ') taxTextNegative', scenario === 'D' ? '-¥72.00' : '-¥64.00', st.taxTextNegative);
     rec('statement onLoad(' + scenario + ') payableText', scenario === 'D' ? '¥788.00' : '¥1,676.00', st.payableText);
     rec('statement onLoad(' + scenario + ') statusText', { A: '待确认', B: '已确认', C: '已付款', D: '待确认' }[scenario], st.statusText);
     rec('statement onLoad(' + scenario + ') pending', scenario === 'A' || scenario === 'D', st.pending);

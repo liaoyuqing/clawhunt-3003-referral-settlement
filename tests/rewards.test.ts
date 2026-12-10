@@ -15,9 +15,9 @@ describe('rewards 页面', () => {
     page.onLoad({ scenario: 'A' });
     await flush();
     expect(page.data.summary).toMatchObject({
-      settled: '¥' + '1,280.00',
-      pending: '¥' + '2,280.00',
-      deferred: '¥' + '630.00',
+      settled: '¥1,280.00',
+      pending: '¥2,280.00',
+      deferred: '¥630.00',
       settledRaw: '128000',
       pendingRaw: '228000',
       deferredRaw: '63000',
@@ -35,11 +35,11 @@ describe('rewards 页面', () => {
       customer_name: 'Bramble Foods 供应链（虚构）',
       convertedText: '2026-11-18 14:20',
       rule_version: 'R-2026.09',
-      amountText: '¥' + '1,280.00',
+      amountText: '¥1,280.00',
       status_text: '已结算',
     });
     expect(rows[1].pointsText).toBe('480 积分');
-    expect(rows[4]).toMatchObject({ amountText: '-¥' + '540.00', isNegative: true, status_text: '已冲回', reverse_reason: '客户在 7 天内退款' });
+    expect(rows[4]).toMatchObject({ amountText: '-¥540.00', isNegative: true, status_text: '已冲回', reverse_reason: '客户在 7 天内退款' });
   });
 
   test('点击明细展开 / 收起 calc_trace，三步顺序是 首笔实收×比例 → 阶梯系数 → 封顶', async () => {
@@ -53,11 +53,11 @@ describe('rewards 页面', () => {
     expect(row.steps.map((s: any) => s.key)).toEqual(['first_payment_amount', 'tier_factor', 'cap']);
     expect(row.steps.map((s: any) => s.stepNo)).toEqual([1, 2, 3]);
     expect(row.steps[0].formula).toBe('首笔实收 × 比例');
-    expect(row.steps[0].valueText).toBe('¥' + '45,500.00');
+    expect(row.steps[0].valueText).toBe('¥45,500.00');
     expect(row.steps[1].formula).toBe('阶梯系数');
     expect(row.steps[1].valueText).toBe('×1.2');
     expect(row.steps[2].formula).toBe('封顶规则');
-    expect(row.steps[2].valueText).toBe('¥' + '3,000.00');
+    expect(row.steps[2].valueText).toBe('¥3,000.00');
     row.steps.forEach((s: any) => expect(typeof s.text).toBe('string'));
     expect(row.steps[0].text.length).toBeGreaterThan(10);
     page.onToggleTrace({ currentTarget: { dataset: { id: 'rr-0003' } } });
@@ -67,7 +67,7 @@ describe('rewards 页面', () => {
   test('负数冲回行的格式化在明细里是 -¥ 前缀', async () => {
     const resp = await contract.fetchRewards('D');
     const row = toRewardRow(resp.items[4], stepText);
-    expect(row.amountText).toBe('-¥' + '540.00');
+    expect(row.amountText).toBe('-¥540.00');
     expect(row.isNegative).toBe(true);
     expect(row.steps).toHaveLength(3);
     expect(row.steps[2].text.length).toBeGreaterThan(0);
@@ -75,7 +75,7 @@ describe('rewards 页面', () => {
 
   test('toSummaryView 只做格式化，不改变数值', () => {
     const v = toSummaryView({ settled_cents: 0, pending_cents: 1, deferred_cents: 123456 });
-    expect(v).toEqual({ settled: '¥' + '0.00', pending: '¥' + '0.01', deferred: '¥' + '1,234.56', settledRaw: '0', pendingRaw: '1', deferredRaw: '123456' });
+    expect(v).toEqual({ settled: '¥0.00', pending: '¥0.01', deferred: '¥1,234.56', settledRaw: '0', pendingRaw: '1', deferredRaw: '123456' });
   });
 
   test('wxml 里三金额与明细字段都有绑定，展开区渲染三步', () => {
@@ -204,6 +204,23 @@ describe('ROUND-5 视图模型层：直接调页面逻辑断言 setData', () => 
     expect(row.steps[2].text).toContain('客户在 7 天内退款');
     expect(row.steps[2].text).toContain('冲回');
   });
+
+  test('[视图模型] D 场景奖励页：onLoad 后三金额来自 D 槽位，冲回行仍是 -¥540.00 带原因', async () => {
+    const page = makePage(record.pages.page);
+    page.data.rows = [];
+    page.data.summary = null;
+    page.onLoad({ scenario: 'D' });
+    await flush();
+    expect(page.data.scenario).toBe('D');
+    expect(page.data.summary).toMatchObject({ settled: '¥740.00', pending: '¥2,280.00', deferred: '¥630.00' });
+    expect(page.data.rows.length).toBe(5);
+    const neg = page.data.rows.filter((r: any) => r.isNegative);
+    expect(neg.length).toBe(1);
+    expect(neg[0].amountText).toBe('-¥540.00');
+    expect(neg[0].amountText.charAt(0)).toBe('-');
+    expect(neg[0].reverse_reason).toBe('客户在 7 天内退款');
+    expect(neg[0].status_text).toBe('已冲回');
+  });
 });
 
 describe('ROUND-5 模板静态层：奖励页的金额只来自绑定', () => {
@@ -222,6 +239,8 @@ describe('ROUND-5 模板静态层：奖励页的金额只来自绑定', () => {
     expect(wxml).toContain('{{step.text}}');
     expect(wxml.indexOf('.slice(')).toBe(-1);
     expect(wxml.indexOf('Math.')).toBe(-1);
+    expect(wxml.replace(/="[^"]*"/g, '=""').indexOf('-{{')).toBe(-1); // 正文里没有 -{{ 手写负号（属性里的 --{{ 是样式修饰符）
+    expect(wxml).not.toMatch(/[¥￥]\s*\d/); // 模板里不许出现金额字面量
     const ts = String(fs.readFileSync(path.join(__dirname, '..', 'miniprogram', 'pages', 'referral', 'rewards.ts'), 'utf8'));
     expect(ts.indexOf('Math.')).toBe(-1);
     expect(ts.indexOf('amountText +')).toBe(-1);

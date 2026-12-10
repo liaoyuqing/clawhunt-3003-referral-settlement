@@ -4,12 +4,6 @@ import { toStatementView } from '../miniprogram/utils/view';
 import { record } from './helpers/setup';
 import { makePage, flush } from './helpers/page-harness';
 import * as contract from '../miniprogram/utils/contract';
-
-import { validateInvoiceFile, MAX_INVOICE_BYTES } from '../miniprogram/utils/invoice';
-import { toStatementView } from '../miniprogram/utils/view';
-import { record } from './helpers/setup';
-import { makePage, flush } from './helpers/page-harness';
-import * as contract from '../miniprogram/utils/contract';
 import '../miniprogram/pages/referral/statement';
 
 const DASH = '—';
@@ -18,6 +12,9 @@ const path = require('path');
 const PAGE_DIR = path.join(__dirname, '..', 'miniprogram', 'pages', 'referral');
 function readWxml(name: string): string { return String(fs.readFileSync(path.join(PAGE_DIR, name), 'utf8')); }
 function readTs(name: string): string { return String(fs.readFileSync(path.join(PAGE_DIR, name), 'utf8')); }
+/** 去掉所有属性值（class="tag--{{...}}" 里的 --{{ 是样式修饰符），只看模板正文，
+ *  用于断言「负号没有被写死在显示文字里」。 */
+function textNodes(wxml: string): string { return wxml.replace(/="[^"]*"/g, '=""'); }
 function newPage() {
   const page = makePage(record.pages.page);
   page.data.st = null;
@@ -38,8 +35,10 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     expect(view.periodText).toBe('2026.11.01 ' + DASH + ' 2026.11.30');
     expect(view.carryText).toBe('¥' + '0.00');
     expect(raw.tax_cents).toBe(-6400); // 扣减类金额：接口给已带负号的整数分
-    expect(view.taxText).toBe('-¥' + '64.00');
-    expect(view.payableText).toBe('¥' + '1,676.00');
+    expect(view.taxText).toBe('-¥64.00');
+    expect(view.taxTextNegative).toBe('-¥64.00'); // 模板绑定的是扣减形态，与 taxText 一致
+    expect(view.taxTextNegative).toBe(view.taxText);
+    expect(view.payableText).toBe('¥1,676.00');
     expect(view.payableText).toBe(require('../miniprogram/utils/money').formatYuan(raw.payable_cents));
     expect(raw.bank_account_tail4).toBe('4271');
     expect(view.statusText).toBe('待确认');
@@ -61,12 +60,12 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     const { view } = await viewOf('D');
     const neg = view.linesView.filter((l) => l.isNegative);
     expect(neg.length).toBe(2);
-    expect(neg[0].amountText).toBe('-¥' + '540.00');
+    expect(neg[0].amountText).toBe('-¥540.00');
     expect(neg[0].reasonText).toBe('冲回原因：客户在 7 天内退款');
-    expect(neg[1].amountText).toBe('-¥' + '880.00');
+    expect(neg[1].amountText).toBe('-¥880.00');
     expect(neg[1].reasonText).toBe('冲回原因：重复推荐被驳回');
     const pos = view.linesView.filter((l) => !l.isNegative);
-    expect(pos[0].amountText).toBe('¥' + '2,280.00');
+    expect(pos[0].amountText).toBe('¥2,280.00');
     expect(pos[0].reasonText).toBe('');
   });
 
@@ -76,7 +75,7 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     const a = await viewOf('A');
     const posA = a.view.linesView.filter((l) => !l.isNegative);
     expect(posA.length).toBe(1);
-    expect(posA[0].amountText).toBe('¥' + '2,280.00');
+    expect(posA[0].amountText).toBe('¥2,280.00');
   });
 
   // ── ROUND-5 第 1 层：直接调用页面逻辑，断言 setData 里的视图模型 ──
@@ -88,7 +87,9 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     expect(page.data.scenario).toBe('D');
     expect(page.data.st.id).toBe('st-3003-reversed');
     expect(page.data.st.tax_cents).toBe(-7200);
-    expect(page.data.st.taxText).toBe('-¥' + '72.00');
+    expect(page.data.st.taxText).toBe('-¥72.00');
+    expect(page.data.st.taxTextNegative).toBe('-¥72.00'); // AC2：D 场景税额是 -¥72.00
+    expect(page.data.st.taxTextNegative.charAt(0)).toBe('-');
   });
 
   test('[视图模型] D 场景 setData 后实付金额与两条负数冲回行（金额 + 原因）', async () => {
@@ -97,17 +98,17 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     await flush();
     const st = page.data.st;
     expect(st.payable_cents).toBe(raw78800());
-    expect(st.payableText).toBe('¥' + '788.00');
-    expect(st.carryText).toBe('¥' + '0.00');
+    expect(st.payableText).toBe('¥788.00');
+    expect(st.carryText).toBe('¥0.00');
     expect(st.bank_account_tail4).toBe('4271');
     expect(st.statusText).toBe('待确认');
     expect(st.pending).toBe(true);
     expect(st.linesView.length).toBe(3);
     const neg = st.linesView.filter((l: any) => l.isNegative);
     expect(neg.length).toBe(2);
-    expect(neg[0].amountText).toBe('-¥' + '540.00');
+    expect(neg[0].amountText).toBe('-¥540.00');
     expect(neg[0].reasonText).toBe('冲回原因：客户在 7 天内退款');
-    expect(neg[1].amountText).toBe('-¥' + '880.00');
+    expect(neg[1].amountText).toBe('-¥880.00');
     expect(neg[1].reasonText).toBe('冲回原因：重复推荐被驳回');
     const neg0 = st.linesView[1];
     const neg1 = st.linesView[2];
@@ -125,11 +126,12 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
       page.onLoad({ scenario: keys[k] });
       await flush();
       expect(page.data.st.tax_cents).toBe(-6400);
-      expect(page.data.st.taxText).toBe('-¥' + '64.00');
-      expect(page.data.st.payableText).toBe('¥' + '1,676.00');
+      expect(page.data.st.taxText).toBe('-¥64.00');
+      expect(page.data.st.taxTextNegative).toBe('-¥64.00');
+      expect(page.data.st.payableText).toBe('¥1,676.00');
       const negCount = page.data.st.linesView.filter((l: any) => l.isNegative).length;
       expect(negCount).toBe(1);
-      expect(page.data.st.linesView[1].amountText).toBe('-¥' + '540.00');
+      expect(page.data.st.linesView[1].amountText).toBe('-¥540.00');
     }
   });
 
@@ -157,7 +159,7 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
   // ── ROUND-5 第 2 层：模板静态断言（防回归，不依赖渲染器）──
   test('[模板静态] 税额与实付只用绑定输出，模板里没有 .slice( 也没有把负号写死', () => {
     const tpl = readWxml('statement.wxml');
-    expect(tpl).toContain('{{st.taxText}}');
+    expect(tpl).toContain('{{st.taxTextNegative}}'); // 税额走扣减形态字段，负号由视图模型产出
     expect(tpl).toContain('{{st.payableText}}');
     expect(tpl).toContain('{{st.carryText}}');
     expect(tpl).toContain('{{st.bank_account_tail4}}');
@@ -165,6 +167,8 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     expect(tpl).toContain('{{item.reasonText}}');
     expect(tpl.indexOf('.slice(')).toBe(-1);
     expect(tpl.indexOf('taxText.slice')).toBe(-1);
+    expect(textNodes(tpl).indexOf('-{{')).toBe(-1); // 正文里没有 -{{ 手写负号（属性里的 --{{ 是样式修饰符）
+    expect(tpl).not.toMatch(/[¥￥]\s*\d/); // 不允许把任何金额字面量写死在模板
     expect(tpl).toContain('代扣税额');
     expect(tpl).toContain('7 天内未处理将视为确认');
   });
@@ -181,6 +185,7 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
     expect(src.indexOf('Math.abs')).toBe(-1);
     expect(src.indexOf('taxText.slice')).toBe(-1);
     expect(src.indexOf('st.taxText')).toBe(-1);
+    expect(src.indexOf('taxTextNegative')).toBe(-1); // 页面只透传视图模型，不自己拼税额
   });
 
 });
@@ -188,10 +193,10 @@ describe('结算单视图（接口整数分 → 展示文字）', () => {
 describe('符号契约：扣减类金额的负号来自接口，前端不取反', () => {
   test('税额字段本身是负数分，视图原样保留负号（B/C -¥64.00，D -¥72.00）', async () => {
     const expected: Record<string, [number, string]> = {
-      A: [-6400, '-¥' + '64.00'],
-      B: [-6400, '-¥' + '64.00'],
-      C: [-6400, '-¥' + '64.00'],
-      D: [-7200, '-¥' + '72.00'],
+      A: [-6400, '-¥64.00'],
+      B: [-6400, '-¥64.00'],
+      C: [-6400, '-¥64.00'],
+      D: [-7200, '-¥72.00'],
     };
     const keys = ['A', 'B', 'C', 'D'];
     for (let k = 0; k < keys.length; k += 1) {
@@ -199,6 +204,8 @@ describe('符号契约：扣减类金额的负号来自接口，前端不取反'
       const { raw, view } = await viewOf(key);
       expect(raw.tax_cents).toBe(expected[key][0]);
       expect(view.taxText).toBe(expected[key][1]);
+      expect(view.taxTextNegative).toBe(expected[key][1]);
+      expect(view.taxTextNegative).toBe(view.taxText);
       expect(view.taxText.charAt(0)).toBe('-');
       expect(view.taxText.indexOf('-¥-')).toBe(-1);
     }
@@ -207,8 +214,12 @@ describe('符号契约：扣减类金额的负号来自接口，前端不取反'
   test('正分值不会被前端翻成负数：符号只保留、不取反', async () => {
     const { raw } = await viewOf('D');
     const positive: any = Object.assign({}, raw, { tax_cents: 6400 });
-    expect(toStatementView(positive).taxText).toBe('¥' + '64.00');
-    expect(toStatementView(raw).taxText).toBe('-¥' + '72.00');
+    expect(toStatementView(positive).taxText).toBe('¥64.00');
+    expect(toStatementView(raw).taxText).toBe('-¥72.00');
+    // 展示形态（模板用）恒定按扣减渲染，只拼字符不取反，且不会出现 -¥- 双重负号
+    expect(toStatementView(positive).taxTextNegative).toBe('-¥64.00');
+    expect(toStatementView(raw).taxTextNegative).toBe('-¥72.00');
+    expect(toStatementView(positive).taxTextNegative.indexOf('-¥-')).toBe(-1);
   });
 
   test('自洽等式：明细和 − 税额绝对值 = 实付（等式由 mock 数据本身成立，前端不参与计算）', async () => {
@@ -216,7 +227,7 @@ describe('符号契约：扣减类金额的负号来自接口，前端不取反'
     const sum = raw.lines.reduce((acc: number, l: any) => acc + l.amount_cents, 0);
     expect(sum).toBe(86000);
     expect(sum + raw.tax_cents).toBe(raw.payable_cents); // 86000 + (-7200) = 78800
-    expect(view.payableText).toBe('¥' + '788.00');
+    expect(view.payableText).toBe('¥788.00');
   });
 });
 

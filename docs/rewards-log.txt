@@ -1,4 +1,4 @@
-﻿[rewards] rewards onLoad(A) 三金额 => ["¥1,280.00","¥2,280.00","¥630.00"] (OK)
+[rewards] rewards onLoad(A) 三金额 => ["¥1,280.00","¥2,280.00","¥630.00"] (OK)
 [rewards] rewards onLoad(A) 接口原值（整数分） => ["128000","228000","63000"] (OK)
 [rewards] rewards onLoad(A) 明细条数 => 5 (OK)
 [rewards] rows[0] 五字段 => ["Bramble Foods 供应链（虚构）","2026-11-18 14:20","R-2026.09","¥1,280.00","已结算"] (OK)
@@ -11,3 +11,4 @@
 [rewards] rr-0003 三步通俗说明含企业名与比例 => [true,true,true] (OK)
 [rewards] 再次点击收起 expandedId => "" (OK)
 OK: 奖励页实测写入 delivery-evidence/rewards-sim.json，共 12 条，全部一致=true
+REWARDS_SIM_EXIT=0 

@@ -1,18 +1,12 @@
-﻿node : PASS tests/statement.test.ts
-At line:1 char:639
-+ ... Write-Output ('tsc=' + $LASTEXITCODE); node jest-run.mjs 2>&1 | Out-F ...
-+                                            ~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (PASS tests/statement.test.ts:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+PASS tests/statement.test.ts
 PASS tests/rewards.test.ts
 PASS tests/dispute.test.ts
 PASS tests/money.test.ts
 PASS tests/format.test.ts
 
 Test Suites: 5 passed, 5 total
-Tests:       84 passed, 84 total
+Tests:       85 passed, 85 total
 Snapshots:   0 total
-Time:        1.929 s
+Time:        0.703 s, estimated 1 s
 Ran all test suites.
-PASS=84 FAIL=0
+JEST_EXIT=0 

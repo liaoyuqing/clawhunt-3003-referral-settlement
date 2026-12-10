@@ -63,7 +63,7 @@ for (const key of keys) {
   const v = view.toStatementView(st);
   rec('statement(' + key + ')', 'view.toStatementView(STATEMENTS_MOCK.' + key + ')', {
     status: v.statusText, pending: v.pending, periodText: v.periodText, carryText: v.carryText,
-    taxText: v.taxText, payableText: v.payableText, tail4: v.bank_account_tail4,
+    taxText: v.taxText, taxTextNegative: v.taxTextNegative, payableText: v.payableText, tail4: v.bank_account_tail4,
     negLines: v.linesView.filter(function (l) { return l.isNegative; }).map(function (l) { return [l.amountText, l.reasonText]; }),
   });
 }

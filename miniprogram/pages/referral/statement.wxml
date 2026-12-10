@@ -31,7 +31,7 @@
     <!-- 上期结转 / 代扣税额 / 实付金额 / 银行账号后 4 位 -->
     <view class="card">
       <view class="kv"><text class="kv__k">上期结转</text><text class="kv__v">{{st.carryText}}</text></view>
-      <view class="kv"><text class="kv__k">代扣税额（个税）</text><text class="kv__v">{{st.taxText}}</text></view>
+      <view class="kv"><text class="kv__k">代扣税额（个税）</text><text class="kv__v">{{st.taxTextNegative}}</text></view>
       <view class="divider"></view>
       <view class="kv kv--total"><text class="kv__k">实付金额</text><text class="kv__v {{st.isNegative ? 'amount--neg' : ''}}">{{st.payableText}}</text></view>
       <view class="muted">收款账户：尾号 {{st.bank_account_tail4}}</view>

@@ -2,7 +2,7 @@
   "ok": true,
   "cases": [
     {
-      "case": "statement.wxml 含 {{st.taxText}}",
+      "case": "statement.wxml 含 {{st.taxTextNegative}}",
       "command": "grep",
       "actual": true
     },
@@ -24,6 +24,16 @@
     {
       "case": "statement.wxml 不含 .slice(",
       "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 正文不含 -{{ 写死负号",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "statement.wxml 不含金额字面量 ¥数字",
+      "command": "regex",
       "actual": true
     },
     {
@@ -56,6 +66,16 @@
         true,
         true
       ]
+    },
+    {
+      "case": "rewards.wxml 正文不含 -{{ 写死负号",
+      "command": "grep",
+      "actual": true
+    },
+    {
+      "case": "rewards.wxml 不含金额字面量 ¥数字",
+      "command": "regex",
+      "actual": true
     }
   ]
 }
