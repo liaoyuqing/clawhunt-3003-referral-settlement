@@ -7,6 +7,6 @@ PASS tests/format.test.ts
 Test Suites: 5 passed, 5 total
 Tests:       86 passed, 86 total
 Snapshots:   0 total
-Time:        0.834 s, estimated 1 s
+Time:        2.738 s
 Ran all test suites.
 JEST_EXIT=0 
