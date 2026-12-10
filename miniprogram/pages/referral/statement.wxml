@@ -1,0 +1,75 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="muted">加载中…</view>
+
+  <block wx:if="{{st}}">
+    <!-- 期间 + 状态 + 7 天内未处理将视为确认 -->
+    <view class="card">
+      <view class="row">
+        <text class="card__title">结算单 · {{st.periodText}}</text>
+        <text class="tag tag--{{st.status}}">{{st.statusText}}</text>
+      </view>
+      <view class="muted">单号 {{st.id}}</view>
+      <view wx:if="{{st.pending}}" class="notice">请在 {{st.deadlineText}} 前确认；7 天内未处理将视为确认。</view>
+      <view wx:if="{{st.confirmedText}}" class="muted">确认时间：{{st.confirmedText}}</view>
+      <view wx:if="{{st.paidText}}" class="muted">打款时间：{{st.paidText}}</view>
+    </view>
+
+    <!-- 明细行（负数冲回行以 -¥ 显示并带原因）-->
+    <view class="card">
+      <view class="card__title">本期明细</view>
+      <view wx:for="{{st.linesView}}" wx:key="id" class="line {{item.isNegative ? 'line--neg' : ''}}">
+        <view class="line__head">
+          <text class="line__name">{{item.customer_name}}</text>
+          <text class="line__amt {{item.isNegative ? 'amount--neg' : ''}}">{{item.amountText}}</text>
+        </view>
+        <view class="line__meta">{{item.convertedText}} · 规则版本 {{item.rule_version}}</view>
+        <view class="line__meta">状态：{{item.status_text}}</view>
+        <view wx:if="{{item.reasonText}}" class="line__reason">{{item.reasonText}}</view>
+      </view>
+    </view>
+
+    <!-- 上期结转 / 代扣税额 / 实付金额 / 银行账号后 4 位 -->
+    <view class="card">
+      <view class="kv"><text class="kv__k">上期结转</text><text class="kv__v">{{st.carryText}}</text></view>
+      <view class="kv"><text class="kv__k">代扣税额（个税）</text><text class="kv__v">-{{st.taxText.slice(1)}}</text></view>
+      <view class="divider"></view>
+      <view class="kv kv--total"><text class="kv__k">实付金额</text><text class="kv__v {{st.isNegative ? 'amount--neg' : ''}}">{{st.payableText}}</text></view>
+      <view class="muted">收款账户：尾号 {{st.bank_account_tail4}}</view>
+    </view>
+
+    <!-- 需要发票时上传（PDF / JPG，≤10MB）-->
+    <view wx:if="{{st.invoice_required}}" class="card">
+      <view class="card__title">发票上传（需要）</view>
+      <view class="muted">支持 PDF 或 JPG，单个文件不超过 10MB。</view>
+      <view class="upload">
+        <t-button size="small" variant="outline" bindtap="chooseInvoice">选择发票文件</t-button>
+        <text wx:if="{{invoiceOk}}" class="upload__ok">{{invoiceOk}}</text>
+        <text wx:if="{{invoiceError}}" class="upload__err">{{invoiceError}}</text>
+      </view>
+    </view>
+
+    <!-- pending_confirmation 下：确认无误 / 提出异议 -->
+    <view wx:if="{{st.pending}}" class="actions">
+      <t-button theme="light" size="large" block bindtap="openDispute">提出异议</t-button>
+      <t-button theme="primary" size="large" block disabled="{{submitting}}" bindtap="onConfirm">确认无误</t-button>
+    </view>
+  </block>
+
+  <!-- 异议弹层：说明必填 -->
+  <t-popup visible="{{disputeVisible}}" placement="bottom" bind:visible-change="closeDispute">
+    <view class="dispute">
+      <view class="dispute__title">提出异议</view>
+      <view class="dispute__label">异议类型</view>
+      <t-radio-group value="{{disputeReason}}" bind:change="onReasonChange">
+        <t-radio wx:for="{{disputeReasons}}" wx:key="value" value="{{item.value}}" label="{{item.label}}" />
+      </t-radio-group>
+      <view class="dispute__label">说明（必填，至少 5 个字）</view>
+      <t-textarea value="{{disputeDetail}}" maxlength="200" placeholder="请写清哪一笔、哪里不对" bind:change="onDetailInput" />
+      <view wx:if="{{disputeError}}" class="upload__err">{{disputeError}}</view>
+      <view class="dispute__actions">
+        <t-button size="large" variant="outline" bindtap="closeDispute">取消</t-button>
+        <t-button size="large" theme="primary" disabled="{{submitting}}" bindtap="onSubmitDispute">提交异议</t-button>
+      </view>
+    </view>
+  </t-popup>
+</view>

@@ -1,0 +1,65 @@
+{
+  "description": "ClawHunt 3003 · 小程序我的奖励与结算单确认页（虚构数据）",
+  "appid": "touristappid",
+  "projectname": "clawhunt-3003-referral",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "libVersion": "3.5.5",
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "docs",
+        "type": "folder"
+      }
+    ],
+    "include": []
+  },
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "A 待确认",
+          "pathName": "pages/referral/rewards",
+          "query": "scenario=A",
+          "scene": null
+        },
+        {
+          "name": "B 已确认",
+          "pathName": "pages/referral/statement",
+          "query": "scenario=B",
+          "scene": null
+        },
+        {
+          "name": "C 已付款",
+          "pathName": "pages/referral/statement",
+          "query": "scenario=C",
+          "scene": null
+        },
+        {
+          "name": "D 负数冲回",
+          "pathName": "pages/referral/statement",
+          "query": "scenario=D",
+          "scene": null
+        }
+      ]
+    }
+  }
+}

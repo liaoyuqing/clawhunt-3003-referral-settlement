@@ -1,0 +1,54 @@
+<view class="page">
+  <!-- 顶部三金额：接口给整数分，这里只显示格式化结果；下面小字是接口原值，便于核对 -->
+  <view class="summary">
+    <view class="summary__cell">
+      <view class="summary__label">已结算</view>
+      <view class="summary__value">{{summary.settled}}</view>
+      <view class="summary__raw">接口原值 {{summary.settledRaw}} 分</view>
+    </view>
+    <view class="summary__cell">
+      <view class="summary__label">待结算</view>
+      <view class="summary__value summary__value--pending">{{summary.pending}}</view>
+      <view class="summary__raw">接口原值 {{summary.pendingRaw}} 分</view>
+    </view>
+    <view class="summary__cell">
+      <view class="summary__label">暂缓</view>
+      <view class="summary__value summary__value--muted">{{summary.deferred}}</view>
+      <view class="summary__raw">接口原值 {{summary.deferredRaw}} 分</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card__title">奖励明细（{{rows.length}} 条）</view>
+    <view wx:if="{{loading}}" class="muted">加载中…</view>
+    <block wx:for="{{rows}}" wx:key="id">
+      <view class="item" bindtap="onToggleTrace" data-id="{{item.id}}">
+        <view class="item__head">
+          <text class="item__customer">{{item.customer_name}}</text>
+          <text class="item__status item__status--{{item.status}}">{{item.status_text}}</text>
+        </view>
+        <view class="item__meta">转化时间 {{item.convertedText}}</view>
+        <view class="item__meta">规则版本 {{item.rule_version}}</view>
+        <view class="item__foot">
+          <text class="item__amount {{item.isNegative ? 'amount--neg' : ''}}">{{item.amountText}}</text>
+          <text wx:if="{{item.pointsText}}" class="item__points">{{item.pointsText}}</text>
+          <text class="item__toggle">{{expandedId === item.id ? '收起说明 ▲' : '为什么这么多？▼'}}</text>
+        </view>
+        <view wx:if="{{item.isNegative}}" class="item__reason">冲回原因：{{item.reverse_reason}}</view>
+        <view wx:if="{{expandedId === item.id}}" class="trace-wrap">
+          <view class="trace__head">奖励怎么算出来的（规则版本 {{item.calc_trace.rule_version}}）</view>
+          <view wx:for="{{item.steps}}" wx:for-item="step" wx:key="key" class="trace__row">
+            <view class="trace__badge">第 {{step.stepNo}} 步</view>
+            <view class="trace__body">
+              <view class="trace__title">{{step.label}}</view>
+              <view class="trace__formula">{{step.formula}}<text class="trace__value"> = {{step.valueText}}</text></view>
+              <view class="trace__text">{{step.text}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <t-button theme="primary" size="large" block bindtap="goStatement">查看结算单</t-button>
+</view>

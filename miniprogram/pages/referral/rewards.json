@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的奖励",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "step-trace": "../../components/step-trace/index",
+    "amount": "../../components/amount/index"
+  }
+}

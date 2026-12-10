@@ -1,0 +1,1 @@
+<text class="amount amount--{{size}} {{negative ? 'amount--neg' : ''}}">{{text}}</text>

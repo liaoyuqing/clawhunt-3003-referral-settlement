@@ -1,0 +1,12 @@
+<!-- calc_trace 三步通俗说明：首笔实收 × 比例 → 阶梯系数 → 封顶 -->
+<view class="trace">
+  <view class="trace__head">奖励怎么来的（规则版本 {{ruleVersion}}）</view>
+  <view wx:for="{{view}}" wx:key="key" class="trace__row">
+    <view class="trace__badge">第 {{item.stepNo}} 步</view>
+    <view class="trace__body">
+      <view class="trace__title">{{item.label}}</view>
+      <view class="trace__formula">{{item.formula}}<text class="trace__value"> = {{item.valueText}}</text></view>
+      <view class="trace__text">{{item.text}}</view>
+    </view>
+  </view>
+</view>

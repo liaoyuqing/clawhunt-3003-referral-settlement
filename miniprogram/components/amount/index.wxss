@@ -1,0 +1,5 @@
+.amount { font-variant-numeric: tabular-nums; }
+.amount--normal { font-size: 30rpx; color: #333; }
+.amount--small { font-size: 26rpx; color: #666; }
+.amount--large { font-size: 44rpx; font-weight: 700; color: #0052d9; }
+.amount--neg { color: #e34d59; }

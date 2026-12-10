@@ -1,0 +1,161 @@
+{
+  "node": "v26.13.1",
+  "ok": true,
+  "cases": [
+    {
+      "case": "formatYuan(0)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(0)",
+      "actual": "¥0.00"
+    },
+    {
+      "case": "formatYuan(1)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(1)",
+      "actual": "¥0.01"
+    },
+    {
+      "case": "formatYuan(99)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(99)",
+      "actual": "¥0.99"
+    },
+    {
+      "case": "formatYuan(100)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(100)",
+      "actual": "¥1.00"
+    },
+    {
+      "case": "formatYuan(123456)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(123456)",
+      "actual": "¥1,234.56"
+    },
+    {
+      "case": "formatYuan(-54000)",
+      "command": "node -e require('./dist-evidence/miniprogram/utils/money').formatYuan(-54000)",
+      "actual": "-¥540.00"
+    },
+    {
+      "case": "formatStepFactor(1200)",
+      "command": "require('./dist-evidence/miniprogram/utils/format').formatStepFactor(1200)",
+      "actual": "×1.2"
+    },
+    {
+      "case": "formatRate(600)",
+      "command": "require('./dist-evidence/miniprogram/utils/format').formatRate(600)",
+      "actual": "6%"
+    },
+    {
+      "case": "validateDispute(空类型+空说明)",
+      "command": "require('./dist-evidence/miniprogram/utils/dispute').validateDispute('', '')",
+      "actual": "请填写异议说明"
+    },
+    {
+      "case": "validateDispute(选了类型但只有空格)",
+      "command": "validateDispute('amount', '   ')",
+      "actual": "请填写异议说明"
+    },
+    {
+      "case": "validateInvoiceFile(pdf,10485760B)",
+      "command": "require('./dist-evidence/miniprogram/utils/invoice').validateInvoiceFile({name:'a.pdf',size:10485760,type:'application/pdf'})",
+      "actual": {
+        "ok": true,
+        "message": ""
+      }
+    },
+    {
+      "case": "validateInvoiceFile(pdf,10485761B)",
+      "command": "validateInvoiceFile({name:'a.pdf',size:10485761})",
+      "actual": {
+        "ok": false,
+        "message": "文件超过 10MB 上限，请压缩后再上传"
+      }
+    },
+    {
+      "case": "validateInvoiceFile(png)",
+      "command": "validateInvoiceFile({name:'a.png',size:1024,type:'image/png'})",
+      "actual": {
+        "ok": false,
+        "message": "只支持 PDF 或 JPG 格式，当前是 .png 文件"
+      }
+    },
+    {
+      "case": "formatYuan(175000)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(175000)",
+      "actual": "¥1,750.00"
+    },
+    {
+      "case": "formatYuan(88000)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(88000)",
+      "actual": "¥880.00"
+    },
+    {
+      "case": "formatYuan(78600)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(78600)",
+      "actual": "¥786.00"
+    },
+    {
+      "case": "formatYuan(6400)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(6400)",
+      "actual": "¥64.00"
+    },
+    {
+      "case": "formatYuan(167600)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(167600)",
+      "actual": "¥1,676.00"
+    },
+    {
+      "case": "formatYuan(-88000)",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(-88000)",
+      "actual": "-¥880.00"
+    },
+    {
+      "case": "formatYuan(1.5) 非整数分应报错",
+      "command": "require('./dist-evidence/miniprogram/utils/money').formatYuan(1.5)",
+      "actual": "金额必须以整数分传入，收到: 1.5"
+    },
+    {
+      "case": "formatMilli(800)",
+      "command": "require('./dist-evidence/miniprogram/utils/format').formatMilli(800)",
+      "actual": "0.8"
+    },
+    {
+      "case": "formatMilli(1000)",
+      "command": "formatMilli(1000)",
+      "actual": "1"
+    },
+    {
+      "case": "formatMilli(1500)",
+      "command": "formatMilli(1500)",
+      "actual": "1.5"
+    },
+    {
+      "case": "validateDispute(0 字)",
+      "command": "validateDispute('other', '')",
+      "actual": "请填写异议说明"
+    },
+    {
+      "case": "validateDispute(4 字)",
+      "command": "validateDispute('other', '算错了啊')",
+      "actual": "异议说明至少 5 个字"
+    },
+    {
+      "case": "validateDispute(5 字)",
+      "command": "validateDispute('other', '金额算错了')",
+      "actual": "OK(空串=可提交)"
+    },
+    {
+      "case": "validateInvoiceFile(jpg,1MB)",
+      "command": "validateInvoiceFile({name:'a.jpg',size:1048576,type:'image/jpeg'})",
+      "actual": {
+        "ok": true,
+        "message": ""
+      }
+    },
+    {
+      "case": "validateInvoiceFile(0B)",
+      "command": "validateInvoiceFile({name:'a.pdf',size:0})",
+      "actual": {
+        "ok": false,
+        "message": "文件是空的，请重新选择"
+      }
+    }
+  ]
+}

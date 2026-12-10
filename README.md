@@ -1,0 +1,63 @@
+# 3003 我的奖励与结算单确认页（微信小程序）
+
+微信原生小程序 + TypeScript + TDesign 组件。两个页面：
+
+- `pages/referral/rewards` 我的奖励：顶部三金额（已结算 / 待结算 / 暂缓）、奖励明细、点开展示 calc_trace 三步说明。
+- `pages/referral/statement` 结算单确认：期间、明细行、上期结转、代扣税额、实付金额、银行账号后 4 位、确认 / 异议、发票上传校验。
+
+## 金额约定
+
+接口一律返回**整数分**（`*_cents`）。前端只做「分 → 元」的字符串拆分（`miniprogram/utils/money.ts` 的 `formatYuan`），
+不做任何加减乘除、不做四舍五入、不做比例换算；所有金额计算都在后端。系数 `value_kind: 'milli'` 表示千分位整数（1200 = 1.2 倍），
+比例 `value_kind: 'bp'` 表示万分位整数（600 = 6%），同样只用字符串切位（`miniprogram/utils/format.ts`）。
+
+## 本地运行与测试
+
+```bash
+npm install                 # 依赖走共享池 junction，见 .dsh/skills/clawhunt-bidding/scripts/deps-pool.mjs
+npm run typecheck           # tsc --noEmit
+npm run test:jest           # jest --runInBand（58 个用例）
+npm run build:npm           # 复制 tdesign-miniprogram 到 miniprogram/miniprogram_npm
+npm run test:evidence       # 跑纯函数并把实测结果写入 delivery-evidence/run-summary.json
+npm run verify              # 以上全部串起来
+```
+
+`npm run test:evidence` 依赖 `dist-evidence/`：
+
+```bash
+npx tsc --outDir dist-evidence --rootDir . --module commonjs --target es2020 --skipLibCheck \
+  miniprogram/utils/money.ts miniprogram/utils/format.ts miniprogram/utils/dispute.ts \
+  miniprogram/utils/invoice.ts miniprogram/utils/pad.ts
+node tools/capture-evidence.js
+```
+
+## 在微信开发者工具里打开
+
+1. 用开发者工具导入本目录（`project.config.json` 已配好 `miniprogramRoot: miniprogram/`，appid 为测试号 `touristappid`）。
+2. 编译后首页是 `pages/referral/rewards`。
+3. 四种情况用编译模式切换：`project.config.json` 的 `condition.miniprogram.list` 里有 A 待确认 / B 已确认 / C 已付款 / D 含负数冲回行，
+   对应 `pages/referral/statement?scenario=A|B|C|D`；奖励页同样支持 `?scenario=`。
+
+## 目录
+
+```
+miniprogram/
+  pages/referral/rewards.*      奖励页（三金额 / 明细 / calc_trace 展开）
+  pages/referral/statement.*    结算单页（确认 / 异议 / 发票上传）
+  components/step-trace/        calc_trace 三步骤组件
+  components/amount/            金额展示组件（负数加 class）
+  utils/money.ts                整数分 → 元（纯字符串拆位）
+  utils/format.ts               milli / bp / 日期 展示格式化
+  utils/view.ts                 接口数据 → 视图模型
+  utils/dispute.ts              异议说明校验
+  utils/invoice.ts              发票类型与大小校验
+  utils/contract.ts             接口封装（mock 与真实接口二选一）
+  mock/referral-mock.ts         四种情况的虚构数据
+tests/                          jest 用例（页面级 + 纯函数级）
+tools/                          证据采集与 miniprogram_npm 构建脚本
+```
+
+## 证据说明
+
+本机微信开发者工具的自动化接口在无人值守时需要用户在工具内点授权，本次交付未能取得真机 / 模拟器截图，
+截图类证据缺省。已提供的证据是：jest 用例真实输出（`docs/test-output.txt`）与纯函数实测 JSON（`delivery-evidence/run-summary.json`）。

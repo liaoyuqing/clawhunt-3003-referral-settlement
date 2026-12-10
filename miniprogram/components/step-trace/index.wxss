@@ -1,0 +1,10 @@
+.trace { padding: 16rpx 20rpx; background: #f6f7f9; border-radius: 12rpx; margin-top: 12rpx; }
+.trace__head { font-size: 26rpx; color: #888; margin-bottom: 12rpx; }
+.trace__row { display: flex; padding: 10rpx 0; border-top: 1rpx dashed #e3e5e8; }
+.trace__row:first-child { border-top: none; }
+.trace__badge { font-size: 22rpx; color: #0052d9; background: #e8f0ff; border-radius: 20rpx; padding: 2rpx 12rpx; height: 36rpx; line-height: 36rpx; margin-right: 16rpx; flex: none; }
+.trace__body { flex: 1; }
+.trace__title { font-size: 26rpx; color: #333; }
+.trace__formula { font-size: 24rpx; color: #666; margin-top: 4rpx; }
+.trace__value { color: #0052d9; font-weight: 600; }
+.trace__text { font-size: 24rpx; color: #8a8f99; margin-top: 4rpx; line-height: 1.5; }

@@ -1,0 +1,25 @@
+.tag { font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 20rpx; background: #eef0f2; color: #666; }
+.tag--pending_confirmation { background: #fff4e5; color: #d97a00; }
+.tag--confirmed { background: #e8f0ff; color: #0052d9; }
+.tag--paid { background: #e8f7ee; color: #2ba471; }
+.notice { margin-top: 12rpx; padding: 16rpx; background: #fff8e8; color: #b26a00; font-size: 24rpx; border-radius: 12rpx; line-height: 1.5; }
+.line { padding: 16rpx 0; border-top: 1rpx solid #f0f1f3; }
+.line--neg { background: #fffafa; }
+.line__head { display: flex; justify-content: space-between; }
+.line__name { font-size: 28rpx; color: #222; flex: 1; }
+.line__amt { font-size: 30rpx; font-weight: 600; color: #222; }
+.line__meta { font-size: 24rpx; color: #8a8f99; margin-top: 6rpx; }
+.line__reason { font-size: 24rpx; color: #e34d59; margin-top: 6rpx; }
+.amount--neg { color: #e34d59; }
+.kv { display: flex; justify-content: space-between; padding: 12rpx 0; }
+.kv__k { font-size: 28rpx; color: #666; }
+.kv__v { font-size: 30rpx; color: #222; }
+.kv--total .kv__v { font-size: 40rpx; font-weight: 700; color: #0052d9; }
+.upload { display: flex; align-items: center; margin-top: 16rpx; flex-wrap: wrap; }
+.upload__ok { font-size: 24rpx; color: #2ba471; margin-left: 16rpx; }
+.upload__err { font-size: 24rpx; color: #e34d59; margin-top: 10rpx; width: 100%; }
+.actions { display: flex; flex-direction: column; gap: 16rpx; margin-top: 16rpx; }
+.dispute { padding: 32rpx 24rpx 48rpx; }
+.dispute__title { font-size: 32rpx; font-weight: 600; margin-bottom: 16rpx; }
+.dispute__label { font-size: 26rpx; color: #666; margin: 20rpx 0 10rpx; }
+.dispute__actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
